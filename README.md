@@ -56,8 +56,8 @@ Supported releases: **Ubuntu LTS only** (26.04 by default; `UBUNTU_LTS=YY.04` fo
 
 | Script | What it does |
 |---|---|
-| [`scripts/check-cs8409.sh`](scripts/check-cs8409.sh) | Read-only check for the CS8409 problem and the loaded driver |
-| [`scripts/install-cs8409-driver.sh`](scripts/install-cs8409-driver.sh) | Installs **our vendored copy** of the driver (upstream commit `1931615`) into root-owned `/opt` on Ubuntu. Never clones upstream. Run with `sudo` |
+| [`scripts/validate-mac-audio.sh`](scripts/validate-mac-audio.sh) | Validates the Mac against the audio baseline: Apple hardware, supported model and chip, supported OS, driver active. PASS/FAIL lines, read-only |
+| [`scripts/install-cs8409-driver.sh`](scripts/install-cs8409-driver.sh) | Installs **our vendored copy** of the driver (upstream commit `1931615`) into root-owned `/opt` on Ubuntu, Apple hardware only. Never clones upstream. Run with `sudo` |
 | [`scripts/uninstall-cs8409-driver.sh`](scripts/uninstall-cs8409-driver.sh) | Removes the driver and restores the stock module. Run with `sudo` |
 | [`scripts/check-upstream-cs8409.sh`](scripts/check-upstream-cs8409.sh) | Read-only: compares our copy with upstream; `--diff` shows new commits and code changes |
 
@@ -78,3 +78,17 @@ The [`upstream-check`](.github/workflows/upstream-check.yml) workflow runs weekl
 | iMac 18,2 (21.5-inch, 2017) | Ubuntu 26.04.1 LTS | 7.0.0-44-generic |
 
 The install scripts pass `shellcheck` and the Ubuntu ISO lookup is tested against releases.ubuntu.com. Rocky Linux's checksum format is parsed in both styles it has used, but hasn't been tested live. Please report results from real Macs.
+
+## Credits and trademarks
+
+The guide, site and scripts are original work of Shea's Tech, LLC (AGPL-3.0-or-later). The repository also includes one third-party project, unmodified and under its own license: davidjo's `snd_hda_macbookpro` in [`vendor/`](vendor/README.md) (GPL-2.0). The install script installs the driver from that copy.
+
+| Product or mark | Belongs to | Used here for |
+|---|---|---|
+| snd_hda_macbookpro | davidjo and contributors (GPL-2.0) | The Apple CS8409 speaker driver, reviewed at commit `1931615` and kept in `vendor/`: <https://github.com/davidjo/snd_hda_macbookpro> |
+| Apple, Mac, iMac, MacBook Pro, MacBook Air, macOS | Apple Inc. | The hardware and operating system these guides cover |
+| Cirrus Logic, CS8409 | Cirrus Logic, Inc. | The audio chip in these Macs |
+| Ubuntu | Canonical Ltd. | A distribution the scripts install and support |
+| Rocky Linux | Rocky Enterprise Software Foundation | A distribution the scripts install and support |
+
+Not affiliated with, sponsored by or endorsed by any of the above.
