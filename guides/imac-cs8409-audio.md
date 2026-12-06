@@ -4,7 +4,7 @@
 
 **Cause:** these Macs use a Cirrus Logic **CS8409** audio chip that drives separate speaker amplifiers. The CS8409 driver in the standard Linux kernel only supports the Dell versions of this chip, so it never sets up Apple's speaker amplifiers. Audio gets to the chip, but never reaches the speakers.
 
-**Fix:** install the community driver [davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro). It rebuilds the kernel's `snd-hda-codec-cs8409` module with Apple support and installs it with DKMS. The original module is kept and can be restored.
+**Fix:** install the community driver [davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro), from our own reviewed copy of it in this project (`vendor/snd_hda_macbookpro`). It rebuilds the kernel's `snd-hda-codec-cs8409` module with Apple support and installs it with DKMS. The original module is kept and can be restored.
 
 > [!NOTE]
 > No first-party fix exists for the speakers. Without a third-party driver, your options are the headphone jack (may work on the stock driver), USB audio, or Bluetooth.
@@ -54,7 +54,7 @@ The driver runs in the kernel, so read it before you install it. A review of com
 - **Driver code:** ordinary HDA codec and I2C amplifier setup. It doesn't use sockets, file I/O, user-mode helpers, credential changes or symbol lookups. The one hook it uses (`exec_verb`) is the same mechanism the official Dell code uses.
 - **One weakness (not malicious):** `dkms.sh` makes `/usr/src/snd_hda_macbookpro-0.1` point at the clone, and DKMS rebuilds from it as root on every kernel update. **Clone into a root-owned folder** (as below), not your home directory.
 
-Pin the version you reviewed, so a later push can't change what you install.
+We keep our own copy of the version we reviewed, in this repository, so a later push upstream can't change what you install. A weekly check flags upstream changes for review ([vendor/README.md](../vendor/README.md)).
 
 ## 3. Install
 
@@ -62,24 +62,32 @@ On Ubuntu, the quickest way is `sudo ./scripts/install-cs8409-driver.sh` followe
 
 To install by hand on Ubuntu 26.04 LTS, run these one at a time.
 
+The driver code comes from **our own reviewed copy** in [`vendor/snd_hda_macbookpro`](../vendor/snd_hda_macbookpro) (upstream commit `1931615`, GPL-2.0), shipped in the download from mac.learnlinuxforwork.com. Nothing is cloned from the upstream repository.
+
 ```bash
-sudo apt install -y build-essential git dkms
+curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
 ```
 
 ```bash
-sudo apt install -y linux-source-$(uname -r | cut -d- -f1)
+tar -xzf linux-on-mac.tar.gz
 ```
 
 ```bash
-sudo git clone https://github.com/davidjo/snd_hda_macbookpro.git /opt/snd_hda_macbookpro
+sudo apt install -y build-essential dkms linux-source-$(uname -r | cut -d- -f1)
 ```
 
 ```bash
-sudo git -C /opt/snd_hda_macbookpro checkout 1931615
+sudo mkdir -p /opt/snd_hda_macbookpro && sudo cp -R linux-on-mac/vendor/snd_hda_macbookpro/. /opt/snd_hda_macbookpro/
 ```
 
 ```bash
 cd /opt/snd_hda_macbookpro && sudo ./install.cirrus.driver.sh -i
+```
+
+To see whether upstream has changed since our copy was reviewed (read-only, and the install script does this for you):
+
+```bash
+linux-on-mac/scripts/check-upstream-cs8409.sh
 ```
 
 The first step after the password can take several minutes, because it searches the whole compressed kernel source archive. A good install ends with:
@@ -122,11 +130,7 @@ The kernel log will also say `module verification failed: signature and/or requi
 DKMS rebuilds the driver automatically for each new kernel, but this script needs the matching `linux-source` package. If sound stops after an update:
 
 ```bash
-sudo apt install -y linux-source-$(uname -r | cut -d- -f1)
-```
-
-```bash
-cd /opt/snd_hda_macbookpro && sudo ./install.cirrus.driver.sh -i
+sudo ./scripts/install-cs8409-driver.sh
 ```
 
 Ubuntu HWE kernels have no `linux-source` package, so this method doesn't work on them.

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Ubuntu LTS or Rocky Linux on an Intel Mac — Linux-on-Mac</title>
+<meta name="description" content="Step-by-step guide and scripts to install Ubuntu 26.04 LTS or Rocky Linux 10 on Intel Macs from 2015 on: dual boot, USB installer, keyboards not detected at startup, and fixing the EFI Boot screen after install.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://mac.learnlinuxforwork.com/install-linux.html">
+<meta property="og:title" content="Install Linux on an Intel Mac — Linux-on-Mac">
+<meta property="og:description" content="Guides for running Linux on Apple Mac hardware: diagnose, fix, verify, undo.">
+<meta property="og:url" content="https://mac.learnlinuxforwork.com/install-linux.html">
+<style>
+  :root {
+    --bg: #f6f8fa; --bg-elev: #ffffff; --text: #1f2328; --text-2: #59636e; --border: #d1d9e0;
+    --accent: #b42318; --accent-text: #ffffff; --quote-bg: #fdf0ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0d10; --bg-elev: #15181d; --text: #e6e8eb; --text-2: #9aa3ad; --border: #2a2f36;
+      --accent: #f2735a; --accent-text: #1a0f0c; --quote-bg: #2a1512;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 16px 64px; }
+  .eyebrow { color: var(--text-2); font-size: 14px; margin: 0 0 6px; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 8px; line-height: 1.2; }
+  .lead { color: var(--text-2); font-size: 1.1rem; margin: 0 0 28px; }
+  .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+          padding: 20px 22px; margin: 0 0 18px; }
+  .card h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .card p { margin: 0 0 12px; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--bg); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .btn:hover { border-color: var(--text-2); }
+  .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .story { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; }
+  .story img { width: 100%; border-radius: 12px; display: block; margin-bottom: 12px; }
+  .story .actions { flex-direction: column; }
+  .story .btn { text-align: center; }
+  blockquote { margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent);
+               background: var(--quote-bg); border-radius: 0 8px 8px 0; font-weight: 600; }
+  blockquote p { margin: 0; }
+  .muted { color: var(--text-2); font-size: 13px; }
+  footer { color: var(--text-2); font-size: 14px; text-align: center; margin-top: 32px; }
+  @media (max-width: 640px) { .story { grid-template-columns: 1fr; } .story img { max-width: 200px; } }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+        overflow-x: auto; font-size: 14px; margin: 0 0 12px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 15px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .card h3 { font-size: 1rem; margin: 16px 0 8px; }
+  nav.toc a { margin-right: 14px; white-space: nowrap; }
+  blockquote.alert { font-weight: 400; }
+  blockquote.alert p { margin: 0 0 6px; }
+  .card h2 + p { margin-top: 0; }
+  .card pre code { white-space: pre; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow"><a href="./">Linux-on-Mac</a> · Learn Linux for Work · Free guide · AGPL-3.0-or-later</p>
+  <h1>Install Ubuntu LTS or Rocky Linux on an Intel Mac (2015 and later)</h1>
+  <div class="lead">
+<p>A step-by-step guide to installing <strong>Ubuntu 26.04 LTS</strong> or <strong>Rocky Linux 10+</strong> on Apple Intel Mac hardware, either next to macOS (dual boot) or on its own. A wizard script does the risky parts for you: it checks the Mac, makes room on the disk, downloads and verifies the installer, asks you to plug in a USB stick, writes it, and tells you what to click.</p>
+<p>Only long-term-support releases are supported: <strong>Ubuntu LTS</strong> (26.04 or newer <code>YY.04</code> LTS) and <strong>Rocky Linux 10 or higher</strong>.</p>
+<blockquote class="alert">
+<p><strong>Important:</strong> <strong>Back up your Mac first.</strong> Resizing disks and installing an operating system can lose data if something goes wrong.</p>
+</blockquote>
+  </div>
+
+  <nav class="toc card">
+    <a href="#quick-start">Quick start</a> <a href="#which-macs">Which Macs?</a> <a href="#part-1-prepare-macos">Part 1</a> <a href="#part-2-make-room-for-linux-dual-boot">Part 2</a> <a href="#part-3-make-the-installer-usb-stick">Part 3</a> <a href="#part-4-start-the-mac-from-the-usb-stick">Part 4</a> <a href="#part-5a-install-ubuntu-26-04-lts">Part 5a</a> <a href="#part-5b-install-rocky-linux-10">Part 5b</a> <a href="#part-6-first-start-set-up-the-mac-hardwa">Part 6</a> <a href="#part-7-start-straight-into-linux-with-no">Part 7</a> <a href="#part-8-switching-between-macos-and-linux">Part 8</a> <a href="#startup-keys">Startup keys</a> <a href="#troubleshooting">Troubleshooting</a> <a href="#lessons-from-the-field-imac-18-2-2017">Lessons from the field (iMac 18,2, 2017)</a> <a href="#tested-on">Tested on</a>
+  </nav>
+
+  <section class="card" id="quick-start">
+    <h2>Quick start</h2>
+<p>On the Mac, open <strong>Terminal</strong> (Applications → Utilities) and run:</p>
+<pre><code class="language-bash">curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
+</code></pre>
+<pre><code class="language-bash">tar -xzf linux-on-mac.tar.gz &amp;&amp; cd linux-on-mac/scripts
+</code></pre>
+<pre><code class="language-bash">./install-linux-on-mac.sh
+</code></pre>
+<p>The wizard runs these steps, and you can also run each script on its own:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Script (run in…)</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>mac-check.sh</code> (macOS)</td>
+<td>Read-only: Mac model, T2 chip, FileVault, SIP, disk type, free space</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>mac-prepare-disk.sh</code> (macOS)</td>
+<td>Shrinks macOS and leaves empty space for Linux (dual boot)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>mac-make-usb.sh</code> (macOS)</td>
+<td>Downloads Ubuntu LTS or Rocky 10+, checks SHA-256, <strong>asks you to plug in a USB stick</strong>, writes it</td>
+</tr>
+<tr>
+<td>3b</td>
+<td><code>linux-make-usb.sh</code> (any Linux PC)</td>
+<td>The same, if you make the stick on another Linux computer</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>mac-startup-disk-boot.sh</code> (macOS)</td>
+<td><em>Experimental:</em> for keyboards the Mac doesn't detect at power-on</td>
+</tr>
+<tr>
+<td>5</td>
+<td>You, in the installer</td>
+<td>The guide below says exactly what to click</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>linux-postinstall.sh</code> (Linux)</td>
+<td>Updates, firmware, fan control, Wi-Fi driver, hardware checks</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>linux-fix-boot.sh</code> (Linux)</td>
+<td>Makes the Mac start straight into Linux, with no EFI Boot / installer screen</td>
+</tr>
+</tbody>
+</table>
+<p>Every script that changes a disk shows its plan and asks you to <strong>type a confirmation word</strong> first.</p>
+  </section>
+  <section class="card" id="which-macs">
+    <h2>Which Macs?</h2>
+<table>
+<thead>
+<tr>
+<th>Mac</th>
+<th>Model identifiers</th>
+<th>Support</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iMac 2015–2019</td>
+<td><code>iMac16,x</code> – <code>iMac19,x</code></td>
+<td>✅ Works with the stock installers</td>
+</tr>
+<tr>
+<td>MacBook Pro 2015–2017</td>
+<td><code>MacBookPro11,4/11,5</code>, <code>12,x</code>, <code>13,x</code>, <code>14,x</code></td>
+<td>✅ Works (2016–2017 keyboard/trackpad use the in-kernel <code>applespi</code> driver)</td>
+</tr>
+<tr>
+<td>MacBook Air 2015–2017</td>
+<td><code>MacBookAir7,x</code></td>
+<td>✅ Works; Wi-Fi needs the <code>wl</code> driver (BCM4360)</td>
+</tr>
+<tr>
+<td>MacBook 12-inch 2015–2017</td>
+<td><code>MacBook8,1</code> – <code>10,1</code></td>
+<td>✅ Mostly works</td>
+</tr>
+<tr>
+<td>Macs with a <strong>T2 chip</strong> (most 2018–2020: MacBook Pro/Air 2018+, Mac mini 2018, iMac 2020, iMac Pro, Mac Pro 2019)</td>
+<td><code>MacBookPro15,x</code>–<code>16,x</code>, <code>MacBookAir8,x</code>–<code>9,1</code>, <code>Macmini8,1</code>, <code>iMac20,x</code>, <code>iMacPro1,1</code>, <code>MacPro7,1</code></td>
+<td>⚠️ Advanced: needs Startup Security changes and a T2-patched kernel (<a href="https://t2linux.org">t2linux.org</a>). Ubuntu only; Rocky Linux has no T2 support</td>
+</tr>
+<tr>
+<td>Apple Silicon (M1 and later)</td>
+<td><code>Mac13,x</code>, <code>Mac14,x</code>, …</td>
+<td>❌ Not supported: see <a href="https://asahilinux.org">Asahi Linux</a></td>
+</tr>
+</tbody>
+</table>
+<p>Check your Mac: in macOS run <code>./mac-check.sh</code>, or look at  → About This Mac → More Info → System Report (<strong>Model Identifier</strong>, and <strong>Controller</strong> for the T2 chip).</p>
+<blockquote class="alert">
+<p><strong>Note:</strong> Rocky Linux 10 needs an x86-64-v3 processor (Intel Haswell or newer, with AVX2). Every Intel Mac from 2015 on qualifies.</p>
+</blockquote>
+<h3>What works after install</h3>
+<table>
+<thead>
+<tr>
+<th>Hardware</th>
+<th>Ubuntu 26.04 LTS</th>
+<th>Rocky Linux 10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Graphics (Intel, AMD Radeon Pro)</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Retina display</td>
+<td>✅ Set scale to 200%</td>
+<td>✅ Set scale to 200%</td>
+</tr>
+<tr>
+<td>Wi-Fi BCM43602 (iMac 2015–2017, MacBook Pro 2015–2017)</td>
+<td>✅ <code>brcmfmac</code></td>
+<td>✅ <code>brcmfmac</code></td>
+</tr>
+<tr>
+<td>Wi-Fi BCM4360 (MacBook Air 2015–2017, some others)</td>
+<td>✅ <code>bcmwl-kernel-source</code></td>
+<td>⚠️ RPM Fusion <code>akmod-wl</code>, or USB Wi-Fi / Ethernet</td>
+</tr>
+<tr>
+<td>Bluetooth, USB, Thunderbolt 3, Ethernet</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Speakers on iMac 2017–2019 / MacBook Pro 2016–2017 (Cirrus CS8409)</td>
+<td>⚠️ Needs the <a href="https://mac.learnlinuxforwork.com/#problem">CS8409 fix</a></td>
+<td>⚠️ Manual fix only</td>
+</tr>
+<tr>
+<td>FaceTime HD camera (PCIe, most models up to 2017)</td>
+<td>⚠️ Community <code>facetimehd</code> driver</td>
+<td>⚠️ Community <code>facetimehd</code> driver</td>
+</tr>
+<tr>
+<td>Fans</td>
+<td>✅ <code>mbpfan</code> (firmware also controls them)</td>
+<td>✅ Firmware control</td>
+</tr>
+</tbody>
+</table>
+  </section>
+  <section class="card" id="part-1-prepare-macos">
+    <h2>Part 1: Prepare macOS</h2>
+<ol>
+<li><strong>Back up</strong> with Time Machine or to an external drive.</li>
+<li><strong>Update macOS</strong>:  menu → System Settings → General → Software Update. macOS updates also update the Mac's firmware, which matters for booting reliably.</li>
+<li><strong>Turn FileVault off</strong>: System Settings → Privacy &amp; Security → FileVault. Wait until decryption finishes.</li>
+<li><strong>Plug in Ethernet</strong> if you can. It makes the installers and Wi-Fi drivers easier.</li>
+<li><strong>Check the Mac</strong>:</li>
+</ol>
+<p><code>bash
+   ./mac-check.sh</code></p>
+<h3>Fusion Drive?</h3>
+<p>If <code>mac-check.sh</code> reports a <strong>Fusion Drive</strong> (common on 1 TB and 2 TB iMacs), Linux sees it as two separate disks. Install Linux on an <strong>external USB SSD</strong> instead and leave the internal disk alone.</p>
+<h3>macOS broken or missing?</h3>
+<p>Reinstall macOS over the internet. No USB is needed:</p>
+<ol>
+<li>Shut down. Hold <strong>⌥ Option + ⌘ Command + R</strong> (Windows keyboard: <strong>Alt + Windows + R</strong>) and press power. Keep holding until a spinning globe appears.</li>
+<li>In Disk Utility → View → <strong>Show All Devices</strong>, select the top-level internal disk → <strong>Erase</strong>: APFS, GUID Partition Map.</li>
+<li>Quit Disk Utility → <strong>Reinstall macOS</strong>.</li>
+</ol>
+<p><strong>Shift + ⌥ + ⌘ + R</strong> installs the macOS the Mac shipped with instead of the newest one it supports.</p>
+  </section>
+  <section class="card" id="part-2-make-room-for-linux-dual-boot">
+    <h2>Part 2: Make room for Linux (dual boot)</h2>
+<p>Skip this part for a Linux-only install or an external SSD.</p>
+<h3>With the script (recommended)</h3>
+<pre><code class="language-bash">./mac-prepare-disk.sh
+</code></pre>
+<p>It shows the current layout and the macOS space used, asks how many GB to give Linux (at least 40 GB, and macOS keeps 40 GB spare), and runs <code>diskutil apfs resizeContainer</code> after you type <code>RESIZE</code>. The freed space is left <strong>empty</strong>, and both installers use empty space directly.</p>
+<p>Use <code>--dry-run</code> to see the plan without changing anything.</p>
+<h3>By hand, in Disk Utility</h3>
+<ol>
+<li>Disk Utility → View → <strong>Show All Devices</strong> → select the <strong>top-level</strong> disk (e.g. <em>APPLE SSD SM0256L Media</em>), not the macOS volume.</li>
+<li><strong>Partition</strong> → choose <em>Partition</em> (not <em>Add Volume</em>) → <strong>+</strong>.</li>
+<li>Name <code>LINUX</code>, format <strong>MS-DOS (FAT)</strong> or <strong>ExFAT</strong> (either is fine: it's only a placeholder that the installer deletes), and a size of 60 GB or more → <strong>Apply</strong>.</li>
+</ol>
+<h3>What a good layout looks like</h3>
+<pre><code class="language-text">/dev/disk0 (internal, physical):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        *251.0 GB   disk0
+   1:                        EFI EFI                     314.6 MB   disk0s1   ← shared boot partition: never format
+   2:                 Apple_APFS Container disk1         125.3 GB   disk0s2   ← macOS: leave alone
+   3:       Microsoft Basic Data LINUX                   125.3 GB   disk0s4   ← for Linux (or empty &quot;free space&quot;)
+</code></pre>
+<p>The <code>Writable: No</code> you may see on the macOS volume is normal: since Big Sur, the system volume is read-only and your files live on a separate Data volume.</p>
+  </section>
+  <section class="card" id="part-3-make-the-installer-usb-stick">
+    <h2>Part 3: Make the installer USB stick</h2>
+<p>You need a USB stick of <strong>16 GB or more</strong> (Ubuntu needs about 7 GB, Rocky DVD about 10 GB). <strong>Everything on it is erased.</strong></p>
+<h3>On the Mac</h3>
+<pre><code class="language-bash">./mac-make-usb.sh            # asks: 1) Ubuntu 26.04 LTS  2) Rocky Linux 10
+</code></pre>
+<pre><code class="language-bash">./mac-make-usb.sh ubuntu     # or: ./mac-make-usb.sh rocky
+</code></pre>
+<p>The script:
+1. finds the newest point release (e.g. <code>ubuntu-26.04.1-desktop-amd64.iso</code>) in the publisher's checksum file,
+2. downloads it to <code>~/Downloads/linux-on-mac/</code> and <strong>checks its SHA-256</strong> against the publisher's,
+3. <strong>asks you to plug in the USB stick</strong> and detects which disk is new,
+4. refuses internal disks and the macOS disk, shows the stick's size and name, and asks you to type its name (e.g. <code>disk2</code>),
+5. writes the image with <code>dd</code> (press <strong>Ctrl+T</strong> for progress) and checks the result.</p>
+<p>If macOS says <em>"The disk you inserted was not readable"</em> afterwards, click <strong>Ignore</strong>.</p>
+<p>Options:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use an ISO you already downloaded</td>
+<td><code>./mac-make-usb.sh --iso ~/Downloads/ubuntu-26.04.1-desktop-amd64.iso</code></td>
+</tr>
+<tr>
+<td>A newer Ubuntu LTS</td>
+<td><code>UBUNTU_LTS=28.04 ./mac-make-usb.sh ubuntu</code> (non-LTS versions are refused)</td>
+</tr>
+<tr>
+<td>A newer Rocky major</td>
+<td><code>ROCKY_MAJOR=11 ./mac-make-usb.sh rocky</code> (below 10 is refused)</td>
+</tr>
+<tr>
+<td>Rocky network installer</td>
+<td><code>ROCKY_VARIANT=boot ./mac-make-usb.sh rocky</code> (<code>dvd</code>, <code>boot</code> or <code>minimal</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3>On another Linux computer</h3>
+<pre><code class="language-bash">./linux-make-usb.sh
+</code></pre>
+<p>It works the same way: it detects the newly inserted USB disk with <code>lsblk</code>, then runs <code>dd … status=progress</code>.</p>
+<p>By hand, find the stick by size with <code>lsblk</code>, then write the ISO to <strong>the whole disk</strong> (<code>/dev/sdb</code>, not <code>/dev/sdb1</code>):</p>
+<pre><code class="language-bash">sudo dd if=ubuntu-26.04.1-desktop-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+</code></pre>
+  </section>
+  <section class="card" id="part-4-start-the-mac-from-the-usb-stick">
+    <h2>Part 4: Start the Mac from the USB stick</h2>
+<ol>
+<li>Plug the stick <strong>straight into the Mac</strong>, not into a hub. On an iMac, use a port on the back.</li>
+<li><strong>Shut down</strong>, don't restart.</li>
+<li>Press power and <strong>immediately hold ⌥ Option</strong>. On a <strong>Windows keyboard</strong> that's <strong>Alt</strong>.</li>
+<li>Choose the orange <strong>EFI Boot</strong> icon and press Enter. If there are two, either one works.</li>
+<li>In the menu, choose <strong>Try or Install Ubuntu</strong> or <strong>Install Rocky Linux</strong>.</li>
+</ol>
+<p><strong>If the screen goes black or freezes:</strong> restart, highlight the menu entry, press <strong>e</strong>, add <code>nomodeset</code> to the end of the <code>linux</code> line (after <code>quiet splash</code> on Ubuntu), then press <strong>F10</strong> or <strong>Ctrl+X</strong>.</p>
+<h3>T2 Macs only</h3>
+<p>Before step 1, start in Recovery (<strong>⌘ + R</strong>), open <strong>Utilities → Startup Security Utility</strong>, set <strong>Secure Boot: No Security</strong> and <strong>Allowed boot media: Allow booting from external media</strong>. Then follow <a href="https://t2linux.org">t2linux.org</a> for a T2 Ubuntu image.</p>
+<p><a id="no-startup-keys"></a></p>
+<h3>The Mac always starts macOS: the keyboard isn't detected at power-on</h3>
+<p><strong>Symptom:</strong> you hold Alt or Option, but the Mac goes straight to macOS every time. <code>⌘ + R</code> doesn't open Recovery either.</p>
+<p><strong>Cause:</strong> the Mac's firmware only reads simple keyboards before macOS loads. Many <strong>gaming, mechanical, wireless-dongle and some Windows keyboards</strong> start working only once macOS is running, which is too late. If the keyboard worked at power-on, holding Alt would show the boot menu even with a bad USB stick.</p>
+<p><strong>What doesn't work, and why:</strong> with System Integrity Protection on (the default, and leave it on), macOS blocks setting the boot disk from Terminal:</p>
+<pre><code class="language-text">$ sudo bless --device /dev/disk2s2 --setBoot --nextonly
+Could not set boot device property: 0xe00002e2
+$ sudo nvram &quot;recovery-boot-mode=unused&quot;
+Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
+</code></pre>
+<p><code>0xe00002e2</code> means "not permitted". Turning SIP off requires Recovery, and Recovery needs a keyboard the firmware can read, so that route is closed too.</p>
+<p><strong>Fixes, in order:</strong></p>
+<ol>
+<li><strong>Try a different port, and restart instead of shutting down.</strong> Unplug other USB devices and plug the keyboard into a port on the back. In macOS, click  → Restart and hold Alt <strong>as soon as the screen goes black</strong>, for 20 seconds. Turn off any <em>NKRO / gaming mode</em>.</li>
+<li><strong>Use a keyboard the Mac detects at power-on</strong>, just for this one boot: any Apple keyboard (a Magic Keyboard works when plugged in with its cable) or a basic $10–15 wired USB office keyboard. A Windows keyboard is fine if it's a simple one. Your usual keyboard works normally once Ubuntu or Rocky has loaded.</li>
+<li><strong>Experimental: choose the stick in Startup Disk.</strong> System Settings → General → Startup Disk <em>is</em> allowed to change the startup disk with SIP on, but it only lists disks that look like Mac startup disks. This script adds a small Mac-format partition to the stick with a copy of the stick's own GRUB boot loader:</li>
+</ol>
+<p><code>bash
+   ./mac-startup-disk-boot.sh disk2</code></p>
+<p>Then go to System Settings → General → Startup Disk, select <strong>LOMBOOT</strong> / <strong>Linux Installer</strong>, and click <strong>Restart</strong>. The installer menu starts on its own after a few seconds, with no keys needed. If it doesn't appear in Startup Disk, use fix 2.</p>
+<blockquote class="alert">
+<p><strong>Warning:</strong> If you use fix 3, the Mac <strong>keeps starting from the USB stick</strong> after Linux is installed. That's the <em>"it still shows the EFI bootloader screen"</em> problem. Remove the stick and run <code>sudo ./linux-fix-boot.sh</code> in Linux (Part 7).</p>
+</blockquote>
+  </section>
+  <section class="card" id="part-5a-install-ubuntu-26-04-lts">
+    <h2>Part 5a: Install Ubuntu 26.04 LTS</h2>
+<ol>
+<li>Choose your language and connect to the network (Wi-Fi or Ethernet).</li>
+<li><strong>Interactive installation</strong> → <strong>Default selection</strong>.</li>
+<li>Tick <strong>Install third-party software for graphics and Wi-Fi hardware</strong> and <strong>Download and install support for additional media formats</strong>.</li>
+<li>Installation type:</li>
+<li><strong>Dual boot:</strong> <strong>Manual installation</strong> (see below).</li>
+<li><strong>Linux only:</strong> <strong>Erase disk and install Ubuntu</strong> → choose the <strong>internal</strong> disk. macOS is deleted.</li>
+<li><strong>External SSD:</strong> <strong>Manual installation</strong> on the external disk: a 512 MB FAT32 EFI partition at <code>/boot/efi</code>, plus Ext4 <code>/</code>. Set the boot loader to the external disk.</li>
+</ol>
+<h3>Manual installation (dual boot)</h3>
+<p>The internal disk is usually <code>/dev/sda</code> on 2015–2017 iMacs (Apple's PCIe AHCI SSDs) and <code>/dev/nvme0n1</code> on newer Macs. <strong>Go by size and type, not the number.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Partition</th>
+<th>Size</th>
+<th>Type</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sda1</code> / <code>nvme0n1p1</code></td>
+<td>~300 MB</td>
+<td>fat32 / EFI</td>
+<td><strong>Change</strong> → <em>EFI System Partition</em>, mount <code>/boot/efi</code>, <strong>Format UNTICKED</strong></td>
+</tr>
+<tr>
+<td><code>sda2</code></td>
+<td>macOS size</td>
+<td>apfs / unknown</td>
+<td><strong>Leave alone: this is macOS</strong></td>
+</tr>
+<tr>
+<td>free space, or the <code>LINUX</code> exFAT/FAT partition</td>
+<td>Linux size</td>
+<td>—</td>
+<td>Delete the placeholder if there is one (<strong>–</strong>). Then select free space → <strong>+</strong> → <strong>Ext4</strong>, mount point <strong><code>/</code></strong>, all of it</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Device for boot loader installation:</strong> the internal disk (<code>/dev/sda</code> or <code>/dev/nvme0n1</code>), <strong>not the USB stick</strong>.</li>
+<li>On the summary screen, <strong>only the new Ext4 partition</strong> should be formatted. If anything mentions the APFS partition, go <strong>Back</strong>.</li>
+<li>Click <strong>Install</strong>, create your user, and choose <strong>Restart Now</strong> when it finishes. Remove the stick when asked.</li>
+</ul>
+  </section>
+  <section class="card" id="part-5b-install-rocky-linux-10">
+    <h2>Part 5b: Install Rocky Linux 10</h2>
+<ol>
+<li><strong>Install Rocky Linux 10.x</strong>. Pick your language.</li>
+<li><strong>Network &amp; Host Name:</strong> switch the adapter <strong>on</strong>. You need this for Wi-Fi firmware and updates.</li>
+<li><strong>Installation Destination:</strong> select the disk.</li>
+<li><strong>Dual boot:</strong> <em>Storage Configuration</em> → <strong>Custom</strong> → <strong>Done</strong>. Then, in the free space:<ul>
+<li><strong>+</strong> <code>/boot</code>, 1 GiB, xfs</li>
+<li><strong>+</strong> <code>swap</code>, 4–8 GiB</li>
+<li><strong>+</strong> <code>/</code>, leave the size blank to use the rest, xfs</li>
+<li>select the existing ~300 MB <strong>EFI System Partition</strong> → mount point <strong><code>/boot/efi</code></strong>, <strong>Reformat unticked</strong></li>
+<li><strong>don't touch</strong> the APFS partition</li>
+<li>If Anaconda insists on a "Linux HFS+ ESP" (Mac EFI) partition, add one of 600 MiB with that type.</li>
+</ul>
+</li>
+<li><strong>Linux only:</strong> Automatic → <strong>Reclaim space</strong> → <strong>Delete all</strong>. macOS is deleted.</li>
+<li><strong>External SSD:</strong> tick <strong>only</strong> the external disk → Automatic.</li>
+<li><strong>Accept Changes</strong> → set the root password and create a user (tick <em>administrator</em>) → <strong>Begin Installation</strong> → <strong>Reboot System</strong>. Remove the stick.</li>
+</ol>
+  </section>
+  <section class="card" id="part-6-first-start-set-up-the-mac-hardwa">
+    <h2>Part 6: First start: set up the Mac hardware</h2>
+<p>Get the scripts in Linux (Ubuntu: Ctrl + Alt + T opens Terminal) and run the post-install script:</p>
+<pre><code class="language-bash">curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
+</code></pre>
+<pre><code class="language-bash">tar -xzf linux-on-mac.tar.gz &amp;&amp; cd linux-on-mac/scripts
+</code></pre>
+<pre><code class="language-bash">sudo ./linux-postinstall.sh
+</code></pre>
+<p>It updates the system, installs firmware and <code>efibootmgr</code>, sets up <code>mbpfan</code> fan control (where packaged), installs Broadcom's <code>wl</code> Wi-Fi driver when your chip needs it (Ubuntu), and checks for the FaceTime camera and the CS8409 speaker chip. If you have the CS8409 chip, follow the <a href="https://mac.learnlinuxforwork.com/#problem">speaker fix</a>.</p>
+<p>Then set <strong>Settings → Displays → Scale 200%</strong> on Retina screens.</p>
+<hr />
+<p><a id="fix-boot"></a></p>
+  </section>
+  <section class="card" id="part-7-start-straight-into-linux-with-no">
+    <h2>Part 7: Start straight into Linux, with no EFI Boot screen</h2>
+<p><strong>Symptom:</strong> after installing, each restart shows the USB stick's <strong>EFI Boot</strong> / GRUB installer screen, keeps starting macOS, or shows a GRUB menu with a countdown every time.</p>
+<p><strong>Cause:</strong> the Mac stores a saved startup disk (<code>efi-boot-device</code>) that <strong>overrides</strong> the normal boot order. macOS Startup Disk and fix 3 in Part 4 both set it, so after the install the Mac still heads for the USB stick (or macOS). Separately, Ubuntu shows its GRUB menu for 30 seconds after any unclean shutdown.</p>
+<p><strong>Fix:</strong> remove the USB stick, start Linux, and run:</p>
+<pre><code class="language-bash">sudo ./linux-fix-boot.sh
+</code></pre>
+<pre><code class="language-bash">sudo reboot
+</code></pre>
+<p>The script:
+1. <strong>clears the saved startup disk</strong> (<code>efi-boot-device</code>, <code>efi-boot-device-data</code>) after saving a backup to <code>/root/linux-on-mac-nvram-backup-…</code>. The firmware then follows the normal boot order.
+2. makes sure the Linux boot entry exists (it re-runs <code>grub-install</code> on Ubuntu, or re-creates the shim entry on Rocky, if missing) and <strong>puts it first</strong> with <code>efibootmgr -o</code>.
+3. <strong>hides the GRUB menu</strong> (<code>GRUB_TIMEOUT_STYLE=hidden</code>, <code>GRUB_TIMEOUT=0</code>, <code>GRUB_RECORDFAIL_TIMEOUT=0</code> on Ubuntu; <code>menu_auto_hide</code> on Rocky) and regenerates the GRUB config. A backup is kept at <code>/etc/default/grub.linux-on-mac.bak</code>. Hold <strong>Shift</strong> or press <strong>Esc</strong> during start-up to see the menu.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--menu 5</code></td>
+<td>Show the GRUB menu for 5 seconds instead of hiding it</td>
+</tr>
+<tr>
+<td><code>--refind</code></td>
+<td>Also install <strong>rEFInd</strong>: a graphical macOS / Linux picker at every start-up (Ubuntu)</td>
+</tr>
+<tr>
+<td><code>--macos-next</code></td>
+<td>Restart into <strong>macOS once</strong>: for keyboards the Mac doesn't detect at power-on</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Show what it would do, change nothing</td>
+</tr>
+</tbody>
+</table>
+<p>By hand on Ubuntu, the same fix looks like this (replace <code>0000</code> with your <em>ubuntu</em> entry and <code>0080</code> with the others):</p>
+<pre><code class="language-bash">sudo efibootmgr -v
+</code></pre>
+<pre><code class="language-bash">sudo chattr -i /sys/firmware/efi/efivars/efi-boot-device-7c436110-ab2a-4bbb-a880-fe41995c9f82
+</code></pre>
+<pre><code class="language-bash">sudo rm /sys/firmware/efi/efivars/efi-boot-device-7c436110-ab2a-4bbb-a880-fe41995c9f82
+</code></pre>
+<pre><code class="language-bash">sudo efibootmgr -o 0000,0080
+</code></pre>
+  </section>
+  <section class="card" id="part-8-switching-between-macos-and-linux">
+    <h2>Part 8: Switching between macOS and Linux</h2>
+<table>
+<thead>
+<tr>
+<th>To…</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start Linux</td>
+<td>Just power on (after <code>linux-fix-boot.sh</code>)</td>
+</tr>
+<tr>
+<td>Start macOS once</td>
+<td>Hold <strong>Option</strong> / <strong>Alt</strong> at power-on and pick the macOS disk, <strong>or</strong> in Linux: <code>sudo ./linux-fix-boot.sh --macos-next &amp;&amp; sudo reboot</code></td>
+</tr>
+<tr>
+<td>Make macOS the default</td>
+<td>In macOS: System Settings → General → Startup Disk → macOS disk → Restart</td>
+</tr>
+<tr>
+<td>Make Linux the default again</td>
+<td>In Linux: <code>sudo ./linux-fix-boot.sh</code></td>
+</tr>
+<tr>
+<td>A menu at every start-up</td>
+<td>In Linux: <code>sudo ./linux-fix-boot.sh --refind</code></td>
+</tr>
+</tbody>
+</table>
+  </section>
+  <section class="card" id="startup-keys">
+    <h2>Startup keys</h2>
+<table>
+<thead>
+<tr>
+<th>Hold at power-on</th>
+<th>Apple keyboard</th>
+<th>Windows keyboard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choose the startup disk / USB</td>
+<td>⌥ Option</td>
+<td><strong>Alt</strong></td>
+</tr>
+<tr>
+<td>Recovery from the disk</td>
+<td>⌘ + R</td>
+<td><strong>Windows + R</strong></td>
+</tr>
+<tr>
+<td>Internet Recovery (newest macOS)</td>
+<td>⌥ + ⌘ + R</td>
+<td><strong>Alt + Windows + R</strong></td>
+</tr>
+<tr>
+<td>Internet Recovery (original macOS)</td>
+<td>⇧ + ⌥ + ⌘ + R</td>
+<td><strong>Shift + Alt + Windows + R</strong></td>
+</tr>
+<tr>
+<td>Reset NVRAM (about 20 s)</td>
+<td>⌥ + ⌘ + P + R</td>
+<td><strong>Alt + Windows + P + R</strong></td>
+</tr>
+<tr>
+<td>macOS Safe Mode</td>
+<td>⇧ Shift</td>
+<td><strong>Shift</strong></td>
+</tr>
+</tbody>
+</table>
+<p>On a Mac, <strong>Alt = Option</strong> and the <strong>Windows key = Command</strong>. In Linux, the Windows key opens the app overview and copy/paste is Ctrl+C / Ctrl+V (Ctrl+Shift+C / V in Terminal).</p>
+  </section>
+  <section class="card" id="troubleshooting">
+    <h2>Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Holding Alt/Option does nothing; the Mac starts macOS</td>
+<td>Keyboard not detected at power-on: see <a href="#no-startup-keys">Part 4</a></td>
+</tr>
+<tr>
+<td>Boot menu shows only the macOS disk, no EFI Boot</td>
+<td>The stick wasn't written correctly. Rewrite it to the <strong>whole</strong> disk (<code>/dev/sdb</code>, not <code>sdb1</code>; <code>disk2</code>, not <code>disk2s1</code>), or try another stick or port</td>
+</tr>
+<tr>
+<td>Black screen after choosing the installer</td>
+<td>Add <code>nomodeset</code> to the <code>linux</code> line (Part 4)</td>
+</tr>
+<tr>
+<td>Every restart shows the installer / EFI Boot screen</td>
+<td>Remove the stick; <code>sudo ./linux-fix-boot.sh</code> (Part 7)</td>
+</tr>
+<tr>
+<td>Mac starts macOS after installing Linux</td>
+<td><code>sudo ./linux-fix-boot.sh</code> from Linux, or choose Linux in macOS Startup Disk if it's listed</td>
+</tr>
+<tr>
+<td>GRUB menu with a countdown at every start</td>
+<td><code>sudo ./linux-fix-boot.sh</code> (hides it), or <code>--menu 5</code></td>
+</tr>
+<tr>
+<td>No Wi-Fi</td>
+<td>Use Ethernet, then <code>sudo ./linux-postinstall.sh</code> and restart</td>
+</tr>
+<tr>
+<td>No sound from the built-in speakers</td>
+<td><a href="https://mac.learnlinuxforwork.com/#problem">CS8409 fix</a></td>
+</tr>
+<tr>
+<td><code>bless … --setBoot</code> gives <code>0xe00002e2</code></td>
+<td>Expected with SIP on: use Startup Disk, or a keyboard the Mac detects at power-on</td>
+</tr>
+<tr>
+<td>Disk Utility can't shrink macOS</td>
+<td>Turn FileVault off and wait; free up space; run First Aid; or paste <code>diskutil list</code> into a support request</td>
+</tr>
+<tr>
+<td>Strange start-up behaviour</td>
+<td>Reset NVRAM: <strong>Alt + Windows + P + R</strong> (Option + ⌘ + P + R) for 20 s. This also clears the saved startup disk</td>
+</tr>
+</tbody>
+</table>
+  </section>
+  <section class="card" id="lessons-from-the-field-imac-18-2-2017">
+    <h2>Lessons from the field (iMac 18,2, 2017)</h2>
+<p>This guide came from installing Linux on a 21.5-inch Retina 4K iMac (2017, 3.6 GHz quad-core i7, 256 GB Apple SSD SM0256L, no T2) using a Windows keyboard:</p>
+<ul>
+<li>The 256 GB SSD was split 125 GB / 125 GB with Disk Utility. An <strong>ExFAT</strong> placeholder works just as well as FAT.</li>
+<li>The Windows keyboard <strong>wasn't detected at power-on</strong>, so Alt never showed the boot menu.</li>
+<li><code>bless --setBoot</code> (<code>0xe00002e2</code>) and <code>nvram recovery-boot-mode</code> (<em>not permitted</em>) are blocked by SIP. That's expected, not a fault.</li>
+<li>Making the stick selectable in <strong>Startup Disk</strong> gets around the keyboard problem, but the Mac then <strong>keeps starting from the stick</strong> until the saved startup disk is cleared. <code>linux-fix-boot.sh</code> was written for exactly that.</li>
+</ul>
+  </section>
+  <section class="card" id="tested-on">
+    <h2>Tested on</h2>
+<table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Operating system</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iMac 18,2 (21.5-inch, 2017)</td>
+<td>Ubuntu 26.04.1 LTS</td>
+<td>Disk preparation, USB layout and SIP behaviour confirmed by hand; the CS8409 fix confirmed</td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td>—</td>
+<td>Checked with <code>shellcheck</code>; Ubuntu download and checksum lookup tested against releases.ubuntu.com. <strong>The wizard, the Startup Disk method and <code>linux-fix-boot.sh</code> have not yet been run end to end on real hardware.</strong> Report results to <a href="mailto:school@sheastech.io?subject=Linux-on-Mac">school@sheastech.io</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p>Licensed under the <a href="downloads/LICENSE">GNU AGPL v3.0 or later</a>. Use is covered by the <a href="https://learnlinuxforwork.com/terms">Learn Linux for Work terms</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>💜 Support Learn Linux for Work</h2>
+    <p>An open source project of Shea's Tech, LLC.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="https://pay.sheastech.io/b/aEU039dindBv6UU14l">Support Learn Linux for Work</a>
+      <a class="btn" href="./">All Linux-on-Mac guides</a>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://www.learnlinuxforwork.com">learnlinuxforwork.com</a> ·
+    <a href="https://github.com/learnlinuxforwork">GitHub</a> ·
+    An open source project of Shea's Tech, LLC
+  </footer>
+</main>
+</body>
+</html>
