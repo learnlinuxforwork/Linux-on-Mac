@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux-on-Mac — Learn Linux for Work</title>
+<meta name="description" content="Guides for running Linux on Apple Mac hardware, starting with silent built-in speakers on iMac and MacBook Pro. Request access to the private repository.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://mac.learnlinuxforwork.com/">
+<meta property="og:title" content="Linux-on-Mac — Learn Linux for Work">
+<meta property="og:description" content="Guides for running Linux on Apple Mac hardware: diagnose, fix, verify, undo.">
+<meta property="og:url" content="https://mac.learnlinuxforwork.com/">
+<style>
+  :root {
+    --bg: #f6f8fa; --bg-elev: #ffffff; --text: #1f2328; --text-2: #59636e; --border: #d1d9e0;
+    --accent: #b42318; --accent-text: #ffffff; --quote-bg: #fdf0ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0d10; --bg-elev: #15181d; --text: #e6e8eb; --text-2: #9aa3ad; --border: #2a2f36;
+      --accent: #f2735a; --accent-text: #1a0f0c; --quote-bg: #2a1512;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 16px 64px; }
+  .eyebrow { color: var(--text-2); font-size: 14px; margin: 0 0 6px; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 8px; line-height: 1.2; }
+  .lead { color: var(--text-2); font-size: 1.1rem; margin: 0 0 28px; }
+  .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+          padding: 20px 22px; margin: 0 0 18px; }
+  .card h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .card p { margin: 0 0 12px; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  .btn { display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+         background: var(--bg); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .btn:hover { border-color: var(--text-2); }
+  .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .story { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; }
+  .story img { width: 100%; border-radius: 12px; display: block; margin-bottom: 12px; }
+  .story .actions { flex-direction: column; }
+  .story .btn { text-align: center; }
+  blockquote { margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent);
+               background: var(--quote-bg); border-radius: 0 8px 8px 0; font-weight: 600; }
+  blockquote p { margin: 0; }
+  .muted { color: var(--text-2); font-size: 13px; }
+  footer { color: var(--text-2); font-size: 14px; text-align: center; margin-top: 32px; }
+  @media (max-width: 640px) { .story { grid-template-columns: 1fr; } .story img { max-width: 200px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Learn Linux for Work · 🔒 Private repository</p>
+  <h1>Linux-on-Mac</h1>
+  <p class="lead">Guides for running Linux on Apple Mac hardware. Each guide covers one problem: how to diagnose it, the fix, how to check it worked, and how to undo it.</p>
+
+  <section class="card">
+    <h2>🔒 Request access</h2>
+    <p>The <code>learnlinuxforwork/Linux-on-Mac</code> repository is private, so GitHub shows a 404 page unless you've been added to it.
+       To get access, email <strong>Shea's Tech</strong> with your GitHub username.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="mailto:school@sheastech.io?subject=Access%20request%3A%20Linux-on-Mac&amp;body=GitHub%20username%3A%20">Email school@sheastech.io</a>
+      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-on-Mac">Open the repository (after access)</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📦 What's inside</h2>
+    <ul>
+      <li>🔊 <strong>Silent built-in speakers on iMac and MacBook Pro (Cirrus CS8409).</strong> Linux shows an output device and nothing is muted, but no sound comes out. Covers iMac 18,x / 19,1 and MacBook Pro 13,x / 14,x.</li>
+      <li>🔍 Commands to confirm you have the problem, including a table of the supported Apple hardware IDs</li>
+      <li>🛡️ A review of the third-party driver before you install it, pinned to the exact version reviewed</li>
+      <li>🧰 Install with DKMS, verify it worked, keep it working after kernel updates, and uninstall cleanly</li>
+      <li>🐧 Tested on an iMac 18,2 running Ubuntu 26.04 LTS with kernel 7.0</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>📜 License and terms</h2>
+    <ul>
+      <li>Licensed under the <a href="https://learnlinuxforwork.com/license">GNU AGPL v3.0 or later</a>.</li>
+      <li>Use of this project is covered by the <a href="https://learnlinuxforwork.com/terms">Learn Linux for Work terms and conditions</a>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>💜 Support Learn Linux for Work</h2>
+    <p>An open source project of Shea's Tech, LLC.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="https://pay.sheastech.io/b/aEU039dindBv6UU14l">Support Learn Linux for Work</a>
+    </div>
+  </section>
+
+  <section class="card" id="story">
+    <h2>Why I Built This Project</h2>
+    <p class="muted">A note from Shea Bennett, founder of Shea&#x27;s Tech</p>
+    <div class="story">
+      <div>
+        <img src="img/Shea-Profile.png" alt="Shea Bennett, founder of Shea&#x27;s Tech">
+        <div class="actions">
+          <a class="btn" href="https://www.linkedin.com/in/sheastech/">LinkedIn</a>
+          <a class="btn" href="https://www.youtube.com/@sheastech?sub_confirmation=1">YouTube</a>
+          <a class="btn" href="https://linktr.ee/learnlinuxforwork">Learn Linux for Work Linktree</a>
+          <a class="btn" href="https://linktr.ee/sheastech">Shea's Tech Linktree</a>
+        </div>
+      </div>
+      <div>
+        <p>Shea Bennett started his career in Information Technology as a Helpdesk Analyst with no formal training or background in IT. He had no experience when he left the U.S. Navy, where he served as a Hospital Corpsman assigned to a Marine Corps battalion as a Fleet Marine Force (FMF) combat medic. His dream was to become a medical doctor, but the cost of medical education was simply too high — not something the Montgomery GI Bill alone could cover.</p>
+        <p>While working as a surgical technologist passing instruments at Naval Medical Center San Diego, he met engineers from a healthcare imaging company and asked one of them for help getting into IT. To his surprise, the man helped him land his first real IT job. Shea then spent the next few years training onsite at that company's headquarters in northern New Jersey, flying back and forth from San Diego. He struggled at first — he's a visual learner, and in 2007 the most common way to learn IT was in-person bootcamps or classroom training, neither of which he could afford.</p>
+        <p>Then he found video-based IT training, and never looked back. Shea is 100% self-taught. He went on to earn a Bachelor's and a Master's degree from National University in San Diego, and trained extensively alongside various government agencies and U.S. government IT contractors.</p>
+        <blockquote>
+          <p>This was built for that fundi in Kenya, that hustler in Nigeria, the determined in Rwanda or Ethiopia. The hungry surviving in the UAE. The Indonesian or Filipino brother or sister — determined, but never given a chance or guidance.</p>
+        </blockquote>
+        <p class="muted">If anything here is wrong, report it and we&#x27;ll fix it.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://www.learnlinuxforwork.com">learnlinuxforwork.com</a> ·
+    <a href="https://github.com/learnlinuxforwork">GitHub</a> ·
+    An open source project of Shea's Tech, LLC
+  </footer>
+</main>
+</body>
+</html>
