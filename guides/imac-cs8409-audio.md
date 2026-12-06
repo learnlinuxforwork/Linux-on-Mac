@@ -34,6 +34,8 @@ You should see `Codec: Cirrus Logic CS8409` and a subsystem ID starting with `0x
 | `0x106b3600` | MacBook Pro 14,2 |
 | `0x106b3900` | MacBook Pro 14,3 |
 
+Or run `./scripts/validate-mac-audio.sh`. It checks all of this and prints PASS/FAIL lines.
+
 Check that the sound software isn't the problem:
 
 ```bash
@@ -146,3 +148,14 @@ sudo reboot
 ## Known issues (upstream)
 
 The driver author lists these as still being worked on: audio after suspend/resume, headset microphones, and the internal microphone being blocked when a headset is plugged in.
+
+## Credits and trademarks
+
+This guide and the Linux-on-Mac scripts are original work of Shea's Tech, LLC, released under the GNU AGPL v3.0 or later, and contain no third-party code.
+
+| Product or mark | Belongs to | Used here for |
+|---|---|---|
+| snd_hda_macbookpro | davidjo and contributors (GPL-2.0) | The Apple CS8409 speaker driver: <https://github.com/davidjo/snd_hda_macbookpro> |
+| Apple, Mac, iMac, MacBook Pro | Apple Inc. | The hardware this guide covers |
+| Cirrus Logic, CS8409 | Cirrus Logic, Inc. | The audio chip in these Macs |
+| Ubuntu | Canonical Ltd. | The distribution this guide was tested on |

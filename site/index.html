@@ -75,6 +75,7 @@
     <a href="#updates">🔄 Kernel updates</a>
     <a href="#uninstall">↩️ Uninstall</a>
     <a href="#license">📜 License</a>
+    <a href="#credits">🙏 Credits</a>
   </nav>
 
   <section class="card" id="downloads">
@@ -83,7 +84,7 @@
     <table>
       <tr><th>File</th><th>What it does</th></tr>
       <tr><td><a href="downloads/linux-on-mac.tar.gz" download><strong>linux-on-mac.tar.gz</strong></a></td><td>All of the files below in one archive</td></tr>
-      <tr><td><a href="downloads/scripts/check-cs8409.sh" download><code>check-cs8409.sh</code></a></td><td>Read-only check: is this the CS8409 problem, and which driver is loaded? Changes nothing.</td></tr>
+      <tr><td><a href="downloads/scripts/validate-mac-audio.sh" download><code>validate-mac-audio.sh</code></a></td><td>Validates the Mac against the Linux-on-Mac audio baseline (Apple hardware, supported model and chip, supported OS, driver active) with PASS/FAIL lines. Read-only.</td></tr>
       <tr><td><a href="downloads/scripts/install-cs8409-driver.sh" download><code>install-cs8409-driver.sh</code></a></td><td>Installs the reviewed driver on Ubuntu, pinned to commit <code>1931615</code>, from a root-owned folder. Run with <code>sudo</code>.</td></tr>
       <tr><td><a href="downloads/scripts/uninstall-cs8409-driver.sh" download><code>uninstall-cs8409-driver.sh</code></a></td><td>Removes the driver and restores the stock kernel module. Run with <code>sudo</code>.</td></tr>
       <tr><td><a href="downloads/guides/imac-cs8409-audio.md" download><code>imac-cs8409-audio.md</code></a></td><td>This guide as Markdown</td></tr>
@@ -93,7 +94,7 @@
 <pre><code>curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
 tar -xzf linux-on-mac.tar.gz
 cd linux-on-mac/scripts
-./check-cs8409.sh
+./validate-mac-audio.sh
 sudo ./install-cs8409-driver.sh
 sudo reboot</code></pre>
     <p class="muted">Read a script before you run it with sudo. The install script installs a kernel module.</p>
@@ -109,7 +110,7 @@ sudo reboot</code></pre>
 
   <section class="card" id="check">
     <h2>🔍 1. Confirm you have this problem</h2>
-    <p>Run <code>./check-cs8409.sh</code>, or check by hand:</p>
+    <p>Run <code>./validate-mac-audio.sh</code>, or check by hand:</p>
 <pre><code>cat /sys/class/dmi/id/product_name
 grep -E 'Codec|Subsystem Id' /proc/asound/card*/codec#0</code></pre>
     <p>You should see <code>Codec: Cirrus Logic CS8409</code> and one of these subsystem IDs:</p>
@@ -150,7 +151,7 @@ sudo reboot</code></pre>
 
   <section class="card" id="verify">
     <h2>✅ 4. Verify</h2>
-    <p>After the reboot, run <code>./check-cs8409.sh</code> again, or check by hand:</p>
+    <p>After the reboot, run <code>./validate-mac-audio.sh</code> again, or check by hand:</p>
 <pre><code>modinfo -n snd_hda_codec_cs8409          # path under updates/dkms/
 journalctl -k -b | grep -i 'trying APPLE'
 speaker-test -c2 -t sine -f 440 -l1</code></pre>
@@ -174,10 +175,24 @@ speaker-test -c2 -t sine -f 440 -l1</code></pre>
     <h2>📜 License and terms</h2>
     <ul>
       <li>The guide and scripts are licensed under the <a href="downloads/LICENSE">GNU AGPL v3.0 or later</a>. You may use, study, change and share them. If you share a changed version, or run one as a service, you must make your changed source available under the same license.</li>
-      <li>The third-party driver is separate work with its own license: see <a href="https://github.com/davidjo/snd_hda_macbookpro">davidjo/snd_hda_macbookpro</a>.</li>
+      <li>The third-party driver is separate work under its own license (GPL-2.0): see <a href="#credits">Credits</a>.</li>
       <li>Use of this project is covered by the <a href="https://learnlinuxforwork.com/terms">Learn Linux for Work terms and conditions</a>.</li>
       <li>The source repository is private. Questions, fixes or access requests: email <a href="mailto:school@sheastech.io?subject=Linux-on-Mac">school@sheastech.io</a>.</li>
     </ul>
+  </section>
+
+  <section class="card" id="credits">
+    <h2>🙏 Credits and trademarks</h2>
+    <p>Linux-on-Mac is independent. It is <strong>not affiliated with, sponsored by or endorsed by</strong> Apple Inc., Cirrus Logic, Inc., or the authors of the driver named below.</p>
+    <p>The guide, the site and the scripts (<code>validate-mac-audio.sh</code>, <code>install-cs8409-driver.sh</code>, <code>uninstall-cs8409-driver.sh</code>) are original work of Shea's Tech, LLC, released under the GNU AGPL v3.0 or later. They contain no code from the projects below. The install script downloads the driver from its own repository and runs that project's own installer.</p>
+    <table>
+      <tr><th>Product or mark</th><th>Belongs to</th><th>Used here for</th></tr>
+      <tr><td>snd_hda_macbookpro (Apple CS8409 speaker driver)</td><td>davidjo and contributors, GPL-2.0</td><td>The kernel driver that makes the built-in speakers work. Reviewed at commit <code>1931615</code> and fetched by the install script. <a href="https://github.com/davidjo/snd_hda_macbookpro" target="_blank" rel="noopener">github.com/davidjo/snd_hda_macbookpro</a></td></tr>
+      <tr><td>Apple, Mac, iMac, MacBook Pro</td><td>Apple Inc.</td><td>The hardware these guides cover. <a href="https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html" target="_blank" rel="noopener">apple.com trademark list</a></td></tr>
+      <tr><td>Cirrus Logic, CS8409</td><td>Cirrus Logic, Inc.</td><td>The audio chip in these Macs. <a href="https://www.cirrus.com" target="_blank" rel="noopener">cirrus.com</a></td></tr>
+      <tr><td>Linux kernel, DKMS</td><td>The Linux kernel and DKMS projects</td><td>The kernel source the driver is built from, and the tool that rebuilds it after kernel updates.</td></tr>
+      <tr><td>Ubuntu</td><td>Canonical Ltd.</td><td>The Linux distribution the install script supports and was tested on.</td></tr>
+    </table>
   </section>
 
   <section class="card">

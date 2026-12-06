@@ -27,7 +27,7 @@ Each guide covers a single problem: how to diagnose it, the fix, how to check th
 
 | Script | What it does |
 |---|---|
-| [`scripts/check-cs8409.sh`](scripts/check-cs8409.sh) | Read-only check for the CS8409 problem and the loaded driver |
+| [`scripts/validate-mac-audio.sh`](scripts/validate-mac-audio.sh) | Validates the Mac against the audio baseline: Apple hardware, supported model and chip, supported OS, driver active. PASS/FAIL lines, read-only |
 | [`scripts/install-cs8409-driver.sh`](scripts/install-cs8409-driver.sh) | Installs the reviewed driver (pinned commit `1931615`, root-owned `/opt`) on Ubuntu. Run with `sudo` |
 | [`scripts/uninstall-cs8409-driver.sh`](scripts/uninstall-cs8409-driver.sh) | Removes the driver and restores the stock module. Run with `sudo` |
 
@@ -36,3 +36,16 @@ Each guide covers a single problem: how to diagnose it, the fix, how to check th
 | Machine | Operating system | Kernel |
 |---|---|---|
 | iMac 18,2 (21.5-inch, 2017) | Ubuntu 26.04.1 LTS | 7.0.0-44-generic |
+
+## Credits and trademarks
+
+The guide, site and scripts are original work of Shea's Tech, LLC (AGPL-3.0-or-later) and contain no third-party code. The install script downloads the driver from its own repository and runs that project's installer.
+
+| Product or mark | Belongs to | Used here for |
+|---|---|---|
+| snd_hda_macbookpro | davidjo and contributors (GPL-2.0) | The Apple CS8409 speaker driver, reviewed at commit `1931615`: <https://github.com/davidjo/snd_hda_macbookpro> |
+| Apple, Mac, iMac, MacBook Pro | Apple Inc. | The hardware these guides cover |
+| Cirrus Logic, CS8409 | Cirrus Logic, Inc. | The audio chip in these Macs |
+| Ubuntu | Canonical Ltd. | The distribution the scripts support and were tested on |
+
+Not affiliated with, sponsored by or endorsed by any of the above.
