@@ -58,7 +58,9 @@ Pin the version you reviewed, so a later push can't change what you install.
 
 ## 3. Install
 
-These steps are for Ubuntu 26.04 LTS. Run them one at a time.
+On Ubuntu, the quickest way is `sudo ./scripts/install-cs8409-driver.sh` followed by `sudo reboot`. The script runs the same steps shown below.
+
+To install by hand on Ubuntu 26.04 LTS, run these one at a time.
 
 ```bash
 sudo apt install -y build-essential git dkms

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linux-on-Mac — Learn Linux for Work</title>
-<meta name="description" content="Guides for running Linux on Apple Mac hardware, starting with silent built-in speakers on iMac and MacBook Pro. Request access to the private repository.">
+<meta name="description" content="Free, downloadable guides and scripts for running Linux on Apple Mac hardware. First guide: fix silent built-in speakers on iMac and MacBook Pro (Cirrus CS8409). AGPL-3.0-or-later.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://mac.learnlinuxforwork.com/">
 <meta property="og:title" content="Linux-on-Mac — Learn Linux for Work">
@@ -50,40 +50,133 @@
   .muted { color: var(--text-2); font-size: 13px; }
   footer { color: var(--text-2); font-size: 14px; text-align: center; margin-top: 32px; }
   @media (max-width: 640px) { .story { grid-template-columns: 1fr; } .story img { max-width: 200px; } }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+        overflow-x: auto; font-size: 14px; margin: 0 0 12px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 15px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .card h3 { font-size: 1rem; margin: 16px 0 8px; }
+  nav.toc a { margin-right: 14px; white-space: nowrap; }
 </style>
 </head>
 <body>
 <main>
-  <p class="eyebrow">Learn Linux for Work · 🔒 Private repository</p>
+  <p class="eyebrow">Learn Linux for Work · Free guide · AGPL-3.0-or-later</p>
   <h1>Linux-on-Mac</h1>
-  <p class="lead">Guides for running Linux on Apple Mac hardware. Each guide covers one problem: how to diagnose it, the fix, how to check it worked, and how to undo it.</p>
+  <p class="lead">Guides and scripts for running Linux on Apple Mac hardware. Each guide covers one problem: how to diagnose it, the fix, how to check it worked, and how to undo it. Read them here, or download the files and use them.</p>
 
-  <section class="card">
-    <h2>🔒 Request access</h2>
-    <p>The <code>learnlinuxforwork/Linux-on-Mac</code> repository is private, so GitHub shows a 404 page unless you've been added to it.
-       To get access, email <strong>Shea's Tech</strong> with your GitHub username.</p>
-    <div class="actions">
-      <a class="btn btn--primary" href="mailto:school@sheastech.io?subject=Access%20request%3A%20Linux-on-Mac&amp;body=GitHub%20username%3A%20">Email school@sheastech.io</a>
-      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-on-Mac">Open the repository (after access)</a>
-    </div>
+  <nav class="toc card">
+    <a href="#downloads">⬇️ Downloads</a>
+    <a href="#problem">🔊 The problem</a>
+    <a href="#check">🔍 Check</a>
+    <a href="#review">🛡️ Driver review</a>
+    <a href="#install">🧰 Install</a>
+    <a href="#verify">✅ Verify</a>
+    <a href="#updates">🔄 Kernel updates</a>
+    <a href="#uninstall">↩️ Uninstall</a>
+    <a href="#license">📜 License</a>
+  </nav>
+
+  <section class="card" id="downloads">
+    <h2>⬇️ Downloads</h2>
+    <p>Everything you need to use the guide. All files are licensed under the <a href="downloads/LICENSE">GNU AGPL v3.0 or later</a>.</p>
+    <table>
+      <tr><th>File</th><th>What it does</th></tr>
+      <tr><td><a href="downloads/linux-on-mac.tar.gz" download><strong>linux-on-mac.tar.gz</strong></a></td><td>All of the files below in one archive</td></tr>
+      <tr><td><a href="downloads/scripts/check-cs8409.sh" download><code>check-cs8409.sh</code></a></td><td>Read-only check: is this the CS8409 problem, and which driver is loaded? Changes nothing.</td></tr>
+      <tr><td><a href="downloads/scripts/install-cs8409-driver.sh" download><code>install-cs8409-driver.sh</code></a></td><td>Installs the reviewed driver on Ubuntu, pinned to commit <code>1931615</code>, from a root-owned folder. Run with <code>sudo</code>.</td></tr>
+      <tr><td><a href="downloads/scripts/uninstall-cs8409-driver.sh" download><code>uninstall-cs8409-driver.sh</code></a></td><td>Removes the driver and restores the stock kernel module. Run with <code>sudo</code>.</td></tr>
+      <tr><td><a href="downloads/guides/imac-cs8409-audio.md" download><code>imac-cs8409-audio.md</code></a></td><td>This guide as Markdown</td></tr>
+      <tr><td><a href="downloads/LICENSE" download><code>LICENSE</code></a></td><td>GNU Affero General Public License v3</td></tr>
+    </table>
+    <h3>Quick start</h3>
+<pre><code>curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
+tar -xzf linux-on-mac.tar.gz
+cd linux-on-mac/scripts
+./check-cs8409.sh
+sudo ./install-cs8409-driver.sh
+sudo reboot</code></pre>
+    <p class="muted">Read a script before you run it with sudo. The install script installs a kernel module.</p>
   </section>
 
-  <section class="card">
-    <h2>📦 What's inside</h2>
+  <section class="card" id="problem">
+    <h2>🔊 No sound from iMac / MacBook Pro speakers (Cirrus CS8409)</h2>
+    <p><strong>Symptom:</strong> Linux shows a "Built-in Audio Analog Stereo" output, nothing is muted, and apps seem to play audio, but nothing comes out of the built-in speakers.</p>
+    <p><strong>Cause:</strong> these Macs use a Cirrus Logic <strong>CS8409</strong> audio chip that drives separate speaker amplifiers. The CS8409 driver in the standard Linux kernel only supports the Dell versions of this chip, so it never sets up Apple's speaker amplifiers. Audio gets to the chip, but never reaches the speakers.</p>
+    <p><strong>Fix:</strong> install the community driver <a href="https://github.com/davidjo/snd_hda_macbookpro">davidjo/snd_hda_macbookpro</a>. It rebuilds the kernel's <code>snd-hda-codec-cs8409</code> module with Apple support and installs it with DKMS. The original module is kept and can be restored.</p>
+    <p class="muted">No first-party fix exists for the speakers. Without a third-party driver, your options are the headphone jack (may work on the stock driver), USB audio, or Bluetooth.</p>
+  </section>
+
+  <section class="card" id="check">
+    <h2>🔍 1. Confirm you have this problem</h2>
+    <p>Run <code>./check-cs8409.sh</code>, or check by hand:</p>
+<pre><code>cat /sys/class/dmi/id/product_name
+grep -E 'Codec|Subsystem Id' /proc/asound/card*/codec#0</code></pre>
+    <p>You should see <code>Codec: Cirrus Logic CS8409</code> and one of these subsystem IDs:</p>
+    <table>
+      <tr><th>Subsystem ID</th><th>Mac</th></tr>
+      <tr><td><code>0x106b0e00</code></td><td>iMac 18,1</td></tr>
+      <tr><td><code>0x106b0f00</code></td><td>iMac 18,2</td></tr>
+      <tr><td><code>0x106b1000</code></td><td>iMac 18,3 / 19,1</td></tr>
+      <tr><td><code>0x106b3300</code></td><td>MacBook Pro 13,1 / 14,1</td></tr>
+      <tr><td><code>0x106b3600</code></td><td>MacBook Pro 14,2</td></tr>
+      <tr><td><code>0x106b3900</code></td><td>MacBook Pro 14,3</td></tr>
+    </table>
+    <p>Then make sure the sound software isn't the problem. If <code>wpctl status</code> lists a sink, it isn't <code>[MUTED]</code>, and <code>speaker-test -c2 -t sine -l1</code> runs without errors but you hear nothing, it's the driver.</p>
+  </section>
+
+  <section class="card" id="review">
+    <h2>🛡️ 2. Review the driver before you install it</h2>
+    <p>The driver runs in the kernel, so read it before you install it. A review of commit <strong><code>1931615</code></strong> (2026-11-14) found:</p>
     <ul>
-      <li>🔊 <strong>Silent built-in speakers on iMac and MacBook Pro (Cirrus CS8409).</strong> Linux shows an output device and nothing is muted, but no sound comes out. Covers iMac 18,x / 19,1 and MacBook Pro 13,x / 14,x.</li>
-      <li>🔍 Commands to confirm you have the problem, including a table of the supported Apple hardware IDs</li>
-      <li>🛡️ A review of the third-party driver before you install it, pinned to the exact version reviewed</li>
-      <li>🧰 Install with DKMS, verify it worked, keep it working after kernel updates, and uninstall cleanly</li>
-      <li>🐧 Tested on an iMac 18,2 running Ubuntu 26.04 LTS with kernel 7.0</li>
+      <li><strong>Install scripts:</strong> on Ubuntu they unpack only <code>sound/hda</code> from Ubuntu's own <code>linux-source</code> package. On other distros they download kernel source only from <code>cdn.kernel.org</code>. Then they apply two patches, build one module and register it with DKMS. They don't use <code>curl | sh</code>, encoded commands, cron jobs, services, or changes to <code>/etc</code> or user accounts.</li>
+      <li><strong>Driver code:</strong> ordinary HDA codec and I2C amplifier setup. It doesn't use sockets, file I/O, user-mode helpers, credential changes or symbol lookups. The one hook it uses (<code>exec_verb</code>) is the same mechanism the official Dell code uses.</li>
+      <li><strong>One weakness (not malicious):</strong> DKMS rebuilds the driver as root from wherever it was cloned, on every kernel update. Clone it into a root-owned folder, not your home directory. The install script does this.</li>
     </ul>
+    <p>The install script pins that reviewed commit, so a later push upstream can't change what you install.</p>
   </section>
 
-  <section class="card">
+  <section class="card" id="install">
+    <h2>🧰 3. Install</h2>
+    <p>On Ubuntu, run <code>sudo ./install-cs8409-driver.sh</code>, then <code>sudo reboot</code>. Or run the same steps by hand:</p>
+<pre><code>sudo apt install -y build-essential git dkms
+sudo apt install -y linux-source-$(uname -r | cut -d- -f1)
+sudo git clone https://github.com/davidjo/snd_hda_macbookpro.git /opt/snd_hda_macbookpro
+sudo git -C /opt/snd_hda_macbookpro checkout 1931615
+cd /opt/snd_hda_macbookpro &amp;&amp; sudo ./install.cirrus.driver.sh -i
+sudo reboot</code></pre>
+    <p>The first build step can take several minutes, because it searches the whole compressed kernel source archive. A good install ends by listing <code>snd-hda-codec-cs8409.ko.zst</code> under <code>/lib/modules/&lt;kernel&gt;/updates/dkms</code>.</p>
+  </section>
+
+  <section class="card" id="verify">
+    <h2>✅ 4. Verify</h2>
+    <p>After the reboot, run <code>./check-cs8409.sh</code> again, or check by hand:</p>
+<pre><code>modinfo -n snd_hda_codec_cs8409          # path under updates/dkms/
+journalctl -k -b | grep -i 'trying APPLE'
+speaker-test -c2 -t sine -f 440 -l1</code></pre>
+    <p>Expect <code>Primary patch_cs8409 NOT FOUND trying APPLE</code>. That means the driver found no Dell match and is using its Apple setup. You should hear the tone from the built-in speakers. The kernel log line <code>module verification failed … tainting kernel</code> is expected for a self-built module when Secure Boot is off.</p>
+  </section>
+
+  <section class="card" id="updates">
+    <h2>🔄 5. After kernel updates</h2>
+    <p>DKMS rebuilds the driver automatically for each new kernel, but the build needs the matching <code>linux-source</code> package. If sound stops after an update, run <code>sudo ./install-cs8409-driver.sh</code> again and reboot. Ubuntu HWE kernels have no <code>linux-source</code> package, so this method doesn't work on them.</p>
+  </section>
+
+  <section class="card" id="uninstall">
+    <h2>↩️ 6. Uninstall</h2>
+    <p>Run <code>sudo ./uninstall-cs8409-driver.sh</code>, then <code>sudo reboot</code>. This restores the original kernel module.</p>
+    <h3>Known issues (upstream)</h3>
+    <p>The driver author lists these as still being worked on: audio after suspend/resume, headset microphones, and the internal microphone being blocked when a headset is plugged in.</p>
+    <p class="muted">Tested on an iMac 18,2 (21.5-inch, 2017) running Ubuntu 26.04.1 LTS with kernel 7.0.0-44-generic.</p>
+  </section>
+
+  <section class="card" id="license">
     <h2>📜 License and terms</h2>
     <ul>
-      <li>Licensed under the <a href="https://learnlinuxforwork.com/license">GNU AGPL v3.0 or later</a>.</li>
+      <li>The guide and scripts are licensed under the <a href="downloads/LICENSE">GNU AGPL v3.0 or later</a>. You may use, study, change and share them. If you share a changed version, or run one as a service, you must make your changed source available under the same license.</li>
+      <li>The third-party driver is separate work with its own license: see <a href="https://github.com/davidjo/snd_hda_macbookpro">davidjo/snd_hda_macbookpro</a>.</li>
       <li>Use of this project is covered by the <a href="https://learnlinuxforwork.com/terms">Learn Linux for Work terms and conditions</a>.</li>
+      <li>The source repository is private. Questions, fixes or access requests: email <a href="mailto:school@sheastech.io?subject=Linux-on-Mac">school@sheastech.io</a>.</li>
     </ul>
   </section>
 
