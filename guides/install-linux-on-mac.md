@@ -315,7 +315,7 @@ sudo reboot
 The script:
 1. **clears the saved startup disk** (`efi-boot-device`, `efi-boot-device-data`) after saving a backup to `/root/linux-on-mac-nvram-backup-…`. The firmware then follows the normal boot order.
 2. makes sure the Linux boot entry exists (it re-runs `grub-install` on Ubuntu, or re-creates the shim entry on Rocky, if missing) and **puts it first** with `efibootmgr -o`.
-3. **hides the GRUB menu** (`GRUB_TIMEOUT_STYLE=hidden`, `GRUB_TIMEOUT=0`, `GRUB_RECORDFAIL_TIMEOUT=0` on Ubuntu; `menu_auto_hide` on Rocky) and regenerates the GRUB config. A backup is kept at `/etc/default/grub.linux-on-mac.bak`. Hold **Shift** or press **Esc** during start-up to see the menu.
+3. **hides the GRUB menu** (`GRUB_TIMEOUT_STYLE=hidden`, `GRUB_TIMEOUT=0`, `GRUB_DISABLE_OS_PROBER=true`, because os-prober forces the menu back on when it finds another system, and `GRUB_RECORDFAIL_TIMEOUT=0` on Ubuntu; `menu_auto_hide` on Rocky) and regenerates the GRUB config. A backup is kept at `/etc/default/grub.linux-on-mac.bak`. Hold **Shift** or press **Esc** during start-up to see the menu.
 
 | Option | What it does |
 |---|---|
@@ -380,7 +380,8 @@ On a Mac, **Alt = Option** and the **Windows key = Command**. In Linux, the Wind
 | Black screen after choosing the installer | Add `nomodeset` to the `linux` line (Part 4) |
 | Every restart shows the installer / EFI Boot screen | Remove the stick; `sudo ./linux-fix-boot.sh` (Part 7) |
 | Mac starts macOS after installing Linux | `sudo ./linux-fix-boot.sh` from Linux, or choose Linux in macOS Startup Disk if it's listed |
-| GRUB menu with a countdown at every start | `sudo ./linux-fix-boot.sh` (hides it), or `--menu 5` |
+| GRUB menu (*Ubuntu / Advanced options / UEFI Firmware Settings*) at every start | `sudo ./linux-fix-boot.sh` hides it, including when os-prober forces it on; or `--menu 5` |
+| *Try or Install Ubuntu* menu at every start | The USB stick is still starting: unplug it, start Ubuntu, `sudo ./linux-fix-boot.sh` |
 | No Wi-Fi | Use Ethernet, then `sudo ./linux-postinstall.sh` and restart |
 | No sound from the built-in speakers | [CS8409 fix](https://mac.learnlinuxforwork.com/#problem) |
 | `bless … --setBoot` gives `0xe00002e2` | Expected with SIP on: use Startup Disk, or a keyboard the Mac detects at power-on |

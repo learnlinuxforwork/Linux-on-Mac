@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://mac.learnlinuxforwork.com/install-linux.html">
 <meta property="og:title" content="Install Linux on an Intel Mac — Linux-on-Mac">
-<meta property="og:description" content="Guides for running Linux on Apple Mac hardware: diagnose, fix, verify, undo.">
+<meta property="og:description" content="Install Ubuntu LTS or Rocky Linux on Intel Macs, and fix Mac hardware under Linux: diagnose, fix, verify, undo.">
 <meta property="og:url" content="https://mac.learnlinuxforwork.com/install-linux.html">
 <style>
   :root {
@@ -469,7 +469,7 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 <p>The script:
 1. <strong>clears the saved startup disk</strong> (<code>efi-boot-device</code>, <code>efi-boot-device-data</code>) after saving a backup to <code>/root/linux-on-mac-nvram-backup-…</code>. The firmware then follows the normal boot order.
 2. makes sure the Linux boot entry exists (it re-runs <code>grub-install</code> on Ubuntu, or re-creates the shim entry on Rocky, if missing) and <strong>puts it first</strong> with <code>efibootmgr -o</code>.
-3. <strong>hides the GRUB menu</strong> (<code>GRUB_TIMEOUT_STYLE=hidden</code>, <code>GRUB_TIMEOUT=0</code>, <code>GRUB_RECORDFAIL_TIMEOUT=0</code> on Ubuntu; <code>menu_auto_hide</code> on Rocky) and regenerates the GRUB config. A backup is kept at <code>/etc/default/grub.linux-on-mac.bak</code>. Hold <strong>Shift</strong> or press <strong>Esc</strong> during start-up to see the menu.</p>
+3. <strong>hides the GRUB menu</strong> (<code>GRUB_TIMEOUT_STYLE=hidden</code>, <code>GRUB_TIMEOUT=0</code>, <code>GRUB_DISABLE_OS_PROBER=true</code>, because os-prober forces the menu back on when it finds another system, and <code>GRUB_RECORDFAIL_TIMEOUT=0</code> on Ubuntu; <code>menu_auto_hide</code> on Rocky) and regenerates the GRUB config. A backup is kept at <code>/etc/default/grub.linux-on-mac.bak</code>. Hold <strong>Shift</strong> or press <strong>Esc</strong> during start-up to see the menu.</p>
 <table>
 <thead>
 <tr>
@@ -615,8 +615,12 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 <td><code>sudo ./linux-fix-boot.sh</code> from Linux, or choose Linux in macOS Startup Disk if it's listed</td>
 </tr>
 <tr>
-<td>GRUB menu with a countdown at every start</td>
-<td><code>sudo ./linux-fix-boot.sh</code> (hides it), or <code>--menu 5</code></td>
+<td>GRUB menu (<em>Ubuntu / Advanced options / UEFI Firmware Settings</em>) at every start</td>
+<td><code>sudo ./linux-fix-boot.sh</code> hides it, including when os-prober forces it on; or <code>--menu 5</code></td>
+</tr>
+<tr>
+<td><em>Try or Install Ubuntu</em> menu at every start</td>
+<td>The USB stick is still starting: unplug it, start Ubuntu, <code>sudo ./linux-fix-boot.sh</code></td>
 </tr>
 <tr>
 <td>No Wi-Fi</td>

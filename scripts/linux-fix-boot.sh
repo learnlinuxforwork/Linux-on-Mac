@@ -13,7 +13,8 @@
 #     A backup copy is saved first.
 #   • (re)installs the Linux boot entry if it's missing and puts it first.
 #   • hides the GRUB menu (Ubuntu shows it for 30 s after any unclean
-#     shutdown); hold Shift or press Esc during start-up to see it.
+#     shutdown, and always when os-prober finds another system); hold Shift
+#     or press Esc during start-up to see it.
 #
 #   sudo ./linux-fix-boot.sh               do all of the above
 #   sudo ./linux-fix-boot.sh --menu 5      show the GRUB menu for 5 s instead
@@ -153,6 +154,9 @@ setkv() { # setkv KEY VALUE — set or add KEY=VALUE in /etc/default/grub
 if [ "$MENU" = hidden ]; then
   setkv GRUB_TIMEOUT_STYLE hidden
   setkv GRUB_TIMEOUT 0
+  # When os-prober finds another system it forces the menu back on with a
+  # countdown. macOS is reached with Option/Alt or Startup Disk, not GRUB.
+  setkv GRUB_DISABLE_OS_PROBER true
 else
   setkv GRUB_TIMEOUT_STYLE menu
   setkv GRUB_TIMEOUT "$MENU"
