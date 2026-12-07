@@ -496,6 +496,21 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 </tr>
 </tbody>
 </table>
+<h3>Still stops at the grey Mac startup screen?</h3>
+<p>If the Mac keeps stopping at its own startup screen (<strong>EFI Boot</strong> / macOS disk) and only starts Ubuntu when you pick it, set the default once:</p>
+<ol>
+<li><strong>From the startup screen:</strong> select <strong>EFI Boot</strong>, hold <strong>Ctrl</strong> until the arrow turns circular, then press <strong>Enter</strong>.</li>
+<li><strong>If that doesn't stick, use macOS Recovery.</strong> It allows <code>bless --setBoot</code>, which macOS itself blocks. Hold <strong>⌘ + R</strong> (Windows keyboard: <strong>Windows + R</strong>) at power-on → Utilities → Terminal:</li>
+</ol>
+<p><code>bash
+   diskutil mount disk0s1</code></p>
+<p><code>bash
+   ls /Volumes/EFI/EFI</code></p>
+<p><code>bash
+   bless --mount /Volumes/EFI --file /Volumes/EFI/EFI/ubuntu/shimx64.efi --setBoot</code></p>
+<p><code>bash
+   reboot</code></p>
+<p>For Rocky Linux, use <code>/Volumes/EFI/EFI/rocky/shimx64.efi</code>. If <code>disk0s1</code> isn't the ~300 MB EFI partition, check <code>diskutil list</code>.</p>
 <p>By hand on Ubuntu, the same fix looks like this (replace <code>0000</code> with your <em>ubuntu</em> entry and <code>0080</code> with the others):</p>
 <pre><code class="language-bash">sudo efibootmgr -v
 </code></pre>
@@ -624,7 +639,7 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 </tr>
 <tr>
 <td>Grey Mac startup screen (<strong>EFI Boot</strong>, macOS disk) at every start, without holding a key</td>
-<td>The saved startup disk is missing (usually the USB stick). Unplug the stick, select <strong>EFI Boot</strong>, then <strong>hold Ctrl and press Enter</strong> (the arrow turns circular): the Mac makes it the default. Still there? Start with the keyboard unplugged to rule out a stuck Alt key, then run <code>sudo ./linux-fix-boot.sh</code></td>
+<td>The saved startup disk is missing (usually the USB stick). Select <strong>EFI Boot</strong>, <strong>hold Ctrl and press Enter</strong> (the arrow turns circular). If it doesn't stick, set it from macOS Recovery with <code>bless … --setBoot</code> (<a href="#fix-boot">Part 7</a>)</td>
 </tr>
 <tr>
 <td><em>Try or Install Ubuntu</em> menu at every start</td>

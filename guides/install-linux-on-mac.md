@@ -324,6 +324,31 @@ The script:
 | `--macos-next` | Restart into **macOS once**: for keyboards the Mac doesn't detect at power-on |
 | `--dry-run` | Show what it would do, change nothing |
 
+### Still stops at the grey Mac startup screen?
+
+If the Mac keeps stopping at its own startup screen (**EFI Boot** / macOS disk) and only starts Ubuntu when you pick it, set the default once:
+
+1. **From the startup screen:** select **EFI Boot**, hold **Ctrl** until the arrow turns circular, then press **Enter**.
+2. **If that doesn't stick, use macOS Recovery.** It allows `bless --setBoot`, which macOS itself blocks. Hold **⌘ + R** (Windows keyboard: **Windows + R**) at power-on → Utilities → Terminal:
+
+   ```bash
+   diskutil mount disk0s1
+   ```
+
+   ```bash
+   ls /Volumes/EFI/EFI
+   ```
+
+   ```bash
+   bless --mount /Volumes/EFI --file /Volumes/EFI/EFI/ubuntu/shimx64.efi --setBoot
+   ```
+
+   ```bash
+   reboot
+   ```
+
+   For Rocky Linux, use `/Volumes/EFI/EFI/rocky/shimx64.efi`. If `disk0s1` isn't the ~300 MB EFI partition, check `diskutil list`.
+
 By hand on Ubuntu, the same fix looks like this (replace `0000` with your *ubuntu* entry and `0080` with the others):
 
 ```bash
@@ -382,7 +407,7 @@ On a Mac, **Alt = Option** and the **Windows key = Command**. In Linux, the Wind
 | Every restart shows the installer / EFI Boot screen | Remove the stick; `sudo ./linux-fix-boot.sh` (Part 7) |
 | Mac starts macOS after installing Linux | `sudo ./linux-fix-boot.sh` from Linux, or choose Linux in macOS Startup Disk if it's listed |
 | GRUB menu (*Ubuntu / Advanced options / UEFI Firmware Settings*) at every start | `sudo ./linux-fix-boot.sh` hides it, including when os-prober forces it on; or `--menu 5` |
-| Grey Mac startup screen (**EFI Boot**, macOS disk) at every start, without holding a key | The saved startup disk is missing (usually the USB stick). Unplug the stick, select **EFI Boot**, then **hold Ctrl and press Enter** (the arrow turns circular): the Mac makes it the default. Still there? Start with the keyboard unplugged to rule out a stuck Alt key, then run `sudo ./linux-fix-boot.sh` |
+| Grey Mac startup screen (**EFI Boot**, macOS disk) at every start, without holding a key | The saved startup disk is missing (usually the USB stick). Select **EFI Boot**, **hold Ctrl and press Enter** (the arrow turns circular). If it doesn't stick, set it from macOS Recovery with `bless … --setBoot` ([Part 7](#fix-boot)) |
 | *Try or Install Ubuntu* menu at every start | The USB stick is still starting: unplug it, start Ubuntu, `sudo ./linux-fix-boot.sh` |
 | No Wi-Fi | Use Ethernet, then `sudo ./linux-postinstall.sh` and restart |
 | No sound from the built-in speakers | [CS8409 fix](https://mac.learnlinuxforwork.com/#problem) |
