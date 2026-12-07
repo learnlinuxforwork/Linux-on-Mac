@@ -521,6 +521,10 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 <td>Just power on (after <code>linux-fix-boot.sh</code>)</td>
 </tr>
 <tr>
+<td>Make Linux the default from the grey startup screen</td>
+<td>Select <strong>EFI Boot</strong>, hold <strong>Ctrl</strong> and press <strong>Enter</strong></td>
+</tr>
+<tr>
 <td>Start macOS once</td>
 <td>Hold <strong>Option</strong> / <strong>Alt</strong> at power-on and pick the macOS disk, <strong>or</strong> in Linux: <code>sudo ./linux-fix-boot.sh --macos-next &amp;&amp; sudo reboot</code></td>
 </tr>
@@ -617,6 +621,10 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 <tr>
 <td>GRUB menu (<em>Ubuntu / Advanced options / UEFI Firmware Settings</em>) at every start</td>
 <td><code>sudo ./linux-fix-boot.sh</code> hides it, including when os-prober forces it on; or <code>--menu 5</code></td>
+</tr>
+<tr>
+<td>Grey Mac startup screen (<strong>EFI Boot</strong>, macOS disk) at every start, without holding a key</td>
+<td>The saved startup disk is missing (usually the USB stick). Unplug the stick, select <strong>EFI Boot</strong>, then <strong>hold Ctrl and press Enter</strong> (the arrow turns circular): the Mac makes it the default. Still there? Start with the keyboard unplugged to rule out a stuck Alt key, then run <code>sudo ./linux-fix-boot.sh</code></td>
 </tr>
 <tr>
 <td><em>Try or Install Ubuntu</em> menu at every start</td>

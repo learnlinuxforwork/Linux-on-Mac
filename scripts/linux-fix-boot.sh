@@ -186,5 +186,7 @@ efibootmgr 2>/dev/null | sed 's/^/  /' || true
 echo
 ok "done. Remove any USB stick and restart: sudo reboot"
 echo "  The Mac should now go straight into Linux."
+echo "  If the grey Mac startup screen still appears: pick EFI Boot, hold Ctrl and press Enter"
+echo "  (the arrow turns circular) to make it the Mac's default startup disk."
 echo "  macOS: hold Option/Alt at power-on and pick the macOS disk (if your keyboard is detected then),"
 echo "         or run this script with --refind for a menu every time."

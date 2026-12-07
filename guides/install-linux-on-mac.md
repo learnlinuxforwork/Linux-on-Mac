@@ -349,6 +349,7 @@ sudo efibootmgr -o 0000,0080
 | To… | Do this |
 |---|---|
 | Start Linux | Just power on (after `linux-fix-boot.sh`) |
+| Make Linux the default from the grey startup screen | Select **EFI Boot**, hold **Ctrl** and press **Enter** |
 | Start macOS once | Hold **Option** / **Alt** at power-on and pick the macOS disk, **or** in Linux: `sudo ./linux-fix-boot.sh --macos-next && sudo reboot` |
 | Make macOS the default | In macOS: System Settings → General → Startup Disk → macOS disk → Restart |
 | Make Linux the default again | In Linux: `sudo ./linux-fix-boot.sh` |
@@ -381,6 +382,7 @@ On a Mac, **Alt = Option** and the **Windows key = Command**. In Linux, the Wind
 | Every restart shows the installer / EFI Boot screen | Remove the stick; `sudo ./linux-fix-boot.sh` (Part 7) |
 | Mac starts macOS after installing Linux | `sudo ./linux-fix-boot.sh` from Linux, or choose Linux in macOS Startup Disk if it's listed |
 | GRUB menu (*Ubuntu / Advanced options / UEFI Firmware Settings*) at every start | `sudo ./linux-fix-boot.sh` hides it, including when os-prober forces it on; or `--menu 5` |
+| Grey Mac startup screen (**EFI Boot**, macOS disk) at every start, without holding a key | The saved startup disk is missing (usually the USB stick). Unplug the stick, select **EFI Boot**, then **hold Ctrl and press Enter** (the arrow turns circular): the Mac makes it the default. Still there? Start with the keyboard unplugged to rule out a stuck Alt key, then run `sudo ./linux-fix-boot.sh` |
 | *Try or Install Ubuntu* menu at every start | The USB stick is still starting: unplug it, start Ubuntu, `sudo ./linux-fix-boot.sh` |
 | No Wi-Fi | Use Ethernet, then `sudo ./linux-postinstall.sh` and restart |
 | No sound from the built-in speakers | [CS8409 fix](https://mac.learnlinuxforwork.com/#problem) |
