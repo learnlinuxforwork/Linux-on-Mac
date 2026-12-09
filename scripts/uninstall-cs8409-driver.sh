@@ -15,6 +15,9 @@ set -euo pipefail
 
 DEST="/opt/snd_hda_macbookpro"
 
+# shellcheck disable=SC1091
+. /etc/os-release
+[ "${ID:-}" != nixos ] || { echo "error: on NixOS run: ./scripts/install-nixos.sh --remove" >&2; exit 1; }
 [ "$(id -u)" -eq 0 ] || { echo "error: run this with sudo: sudo $0" >&2; exit 1; }
 [ -x "$DEST/install.cirrus.driver.sh" ] || { echo "error: $DEST not found: nothing to uninstall" >&2; exit 1; }
 

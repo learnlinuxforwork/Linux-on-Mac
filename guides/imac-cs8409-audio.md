@@ -11,6 +11,21 @@
 
 ---
 
+## ✅ Supported distributions
+
+This guide and its scripts are built and tested for **these four systems only**, on Intel Macs:
+
+| | Operating system | How the driver is installed | Status |
+|:-:|---|---|---|
+| 🟠 | **Ubuntu 26.04 LTS** | `sudo ./scripts/install-cs8409-driver.sh` (DKMS, Ubuntu's kernel source) | ✅ Tested on iMac 18,2, kernel 7.0 |
+| 🔴 | **RHEL 10.2** (or newer 10.x) | `sudo ./scripts/install-cs8409-driver.sh` (DKMS from EPEL, kernel.org source) | ✅ Supported · 🧪 real-hardware test pending |
+| 🟢 | **Rocky Linux 10** | `sudo ./scripts/install-cs8409-driver.sh` (DKMS from EPEL, kernel.org source) | ✅ Supported · 🧪 real-hardware test pending |
+| 🔵 | **NixOS 26.05** (or newer) | `./scripts/install-nixos.sh` (a NixOS module, no DKMS) | ✅ Supported · 🧪 real-hardware test pending |
+
+Other systems are not supported: the scripts stop before changing anything.
+
+---
+
 ## 1. Confirm you have this problem
 
 ```bash
@@ -60,7 +75,19 @@ Pin the version you reviewed, so a later push can't change what you install.
 
 ## 3. Install
 
-On Ubuntu, the quickest way is `sudo ./scripts/install-cs8409-driver.sh` followed by `sudo reboot`. The script runs the same steps shown below.
+**Ubuntu 26.04, RHEL 10.2 or Rocky Linux 10:**
+
+```bash
+sudo ./scripts/install-cs8409-driver.sh
+```
+
+**NixOS 26.05** (run it as your normal user; it uses sudo itself):
+
+```bash
+./scripts/install-nixos.sh
+```
+
+Then reboot with `sudo reboot`. The Ubuntu script runs the same steps shown below.
 
 To install by hand on Ubuntu 26.04 LTS, run these one at a time.
 
@@ -97,13 +124,25 @@ Then reboot:
 sudo reboot
 ```
 
+### RHEL 10.2 and Rocky Linux 10 notes
+
+- The script turns on **CodeReady Builder** (CRB on Rocky) and **EPEL**, because DKMS comes from EPEL. RHEL must be registered first: `sudo rhc connect`.
+- It installs `kernel-devel` for the kernel you're running. If that package isn't found, run `sudo dnf upgrade`, reboot into the newest kernel, and run the script again.
+- RHEL and Rocky have no kernel source package like Ubuntu's, so the driver uses the matching **kernel.org** source. RHEL kernels carry many backported changes, so if the build fails, report it (with the output) to the driver project.
+
+### NixOS 26.05 notes
+
+- NixOS has no DKMS. [`nixos/mac-speakers.nix`](../nixos/mac-speakers.nix) builds the same reviewed driver (commit `1931615`) from your kernel's own source, and NixOS rebuilds it whenever the kernel changes.
+- It needs **kernel 6.17 or newer** (NixOS 26.05's default kernel is newer). On an older kernel, add `boot.kernelPackages = pkgs.linuxPackages_latest;` to `configuration.nix`.
+- To remove it: `./scripts/install-nixos.sh --remove`, then reboot.
+
 ## 4. Verify
 
 ```bash
 modinfo -n snd_hda_codec_cs8409
 ```
 
-This should show a path under `/lib/modules/<kernel>/updates/dkms/`, not `kernel/sound/...`.
+This should show a path under `.../updates/` (Ubuntu, RHEL and Rocky: `/lib/modules/<kernel>/updates/dkms/`), not `kernel/sound/...`.
 
 ```bash
 journalctl -k -b | grep -i 'trying APPLE'
@@ -133,9 +172,13 @@ cd /opt/snd_hda_macbookpro && sudo ./install.cirrus.driver.sh -i
 
 Ubuntu HWE kernels have no `linux-source` package, so this method doesn't work on them.
 
+**RHEL and Rocky:** DKMS rebuilds the driver for each new kernel. Keep `kernel-devel` updated with the kernel (`sudo dnf upgrade` does this). If sound stops, run `sudo ./scripts/install-cs8409-driver.sh` again.
+
+**NixOS:** nothing to do. `nixos-rebuild` rebuilds the driver for the new kernel.
+
 ## 6. Uninstall
 
-This restores the original kernel module:
+On NixOS, run `./scripts/install-nixos.sh --remove` and reboot. On Ubuntu, RHEL and Rocky, `sudo ./scripts/uninstall-cs8409-driver.sh` does the same as these steps, which restore the original kernel module:
 
 ```bash
 cd /opt/snd_hda_macbookpro && sudo ./install.cirrus.driver.sh -r
@@ -158,4 +201,7 @@ This guide and the Linux-on-Mac scripts are original work of Shea's Tech, LLC, r
 | snd_hda_macbookpro | davidjo and contributors (GPL-2.0) | The Apple CS8409 speaker driver: <https://github.com/davidjo/snd_hda_macbookpro> |
 | Apple, Mac, iMac, MacBook Pro | Apple Inc. | The hardware this guide covers |
 | Cirrus Logic, CS8409 | Cirrus Logic, Inc. | The audio chip in these Macs |
-| Ubuntu | Canonical Ltd. | The distribution this guide was tested on |
+| Ubuntu | Canonical Ltd. | A distribution this guide supports |
+| Red Hat, RHEL | Red Hat, Inc. | A distribution this guide supports |
+| Rocky Linux | Rocky Enterprise Software Foundation | A distribution this guide supports |
+| NixOS | NixOS Foundation | A distribution this guide supports |
