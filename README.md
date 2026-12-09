@@ -3,12 +3,13 @@
 Guides and scripts for running Linux on Apple Intel Macs (2015 and later): install **Ubuntu LTS** or **Rocky Linux 10+** with a step-by-step wizard, then fix the Mac hardware.
 Each guide covers how to diagnose a problem, the fix, how to check the fix worked, and how to undo it.
 
-**Public site:** [mac.learnlinuxforwork.com](https://mac.learnlinuxforwork.com). It has the full guide, and anyone can download the scripts and use them under the AGPL. This repository is private and can't be forked. GitHub Pages publishes only `site/`, `scripts/`, `guides/`, `vendor/` and `LICENSE` ([`pages.yml`](.github/workflows/pages.yml)).
+**Public site:** [mac.learnlinuxforwork.com](https://mac.learnlinuxforwork.com). It has the full guide, and anyone can download the scripts and use them under the AGPL. This repository is public: [fork it](https://github.com/learnlinuxforwork/Linux-on-Mac/fork) to make your own copy. GitHub Pages publishes only `site/`, `scripts/`, `guides/`, `vendor/` and `LICENSE` ([`pages.yml`](.github/workflows/pages.yml)).
 
-## 🔒 Access, license and terms
+## 📜 License and terms
 
-> [!IMPORTANT]
-> **This repository is private.** To request access, contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io).
+> [!NOTE]
+> **This repository is public.** Download it, or [fork it](https://github.com/learnlinuxforwork/Linux-on-Mac/fork) to make your own copy on GitHub.
+> Questions: contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io).
 >
 > - **License:** [GNU AGPL v3.0 or later](LICENSE).
 > - **Terms and conditions:** by using this project you agree to the [Learn Linux for Work terms](https://learnlinuxforwork.com/terms).
