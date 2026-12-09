@@ -87,11 +87,7 @@ fi
 step "5. Built-in speakers (Cirrus CS8409)"
 if grep -qs 'Cirrus Logic CS8409' /proc/asound/card*/codec#*; then
   warn "CS8409 audio chip: the built-in speakers stay silent with the stock driver"
-  if [ "$FAMILY" = ubuntu ]; then
-    echo "    Fix: sudo $HERE/install-cs8409-driver.sh   (guide: $LOM_SITE/#problem)"
-  else
-    echo "    The scripted fix is Ubuntu-only; see $LOM_SITE/#problem for the manual steps"
-  fi
+  echo "    Fix: sudo $HERE/install-cs8409-driver.sh   (Ubuntu 26.04, RHEL 10.2+, Rocky 10; guide: $LOM_SITE/#fix)"
 else
   ok "no CS8409 chip: speakers should work"
 fi

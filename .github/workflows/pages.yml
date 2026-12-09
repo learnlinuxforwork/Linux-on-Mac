@@ -5,7 +5,7 @@ name: Build and deploy the public site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "scripts/**", "guides/**", "vendor/**", "LICENSE", ".github/workflows/pages.yml"]
+    paths: ["site/**", "scripts/**", "guides/**", "nixos/**", "vendor/**", "LICENSE", ".github/workflows/pages.yml"]
   pull_request:
   workflow_dispatch:
 
@@ -31,13 +31,14 @@ jobs:
         run: |
           mkdir -p dist
           cp -r site/. dist/
-          mkdir -p dist/downloads/scripts dist/downloads/guides
+          mkdir -p dist/downloads/scripts dist/downloads/guides dist/downloads/nixos
           cp scripts/*.sh dist/downloads/scripts/
           cp guides/*.md dist/downloads/guides/
+          cp nixos/*.nix dist/downloads/nixos/
           cp LICENSE dist/downloads/LICENSE
           stage=$(mktemp -d)/linux-on-mac
           mkdir -p "$stage"
-          cp -r scripts guides vendor LICENSE "$stage"/
+          cp -r scripts guides nixos vendor LICENSE "$stage"/
           chmod +x "$stage"/scripts/*.sh
           tar -C "$(dirname "$stage")" -czf dist/downloads/linux-on-mac.tar.gz linux-on-mac
           echo "mac.learnlinuxforwork.com" > dist/CNAME

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linux-on-Mac — Learn Linux for Work</title>
-<meta name="description" content="Free, downloadable guides and scripts for running Linux on Apple Intel Macs (2015 and later): install Ubuntu 26.04 LTS or Rocky Linux 10 with a step-by-step wizard, and fix silent built-in speakers (Cirrus CS8409). AGPL-3.0-or-later.">
+<meta name="description" content="Free, downloadable guides and scripts for running Linux on Apple Intel Macs (2015 and later). Install Ubuntu 26.04 LTS or Rocky Linux 10 with a step-by-step wizard, and fix silent built-in speakers on iMac and MacBook Pro. Ubuntu 26.04, RHEL 10.2, Rocky Linux 10 and NixOS 26.05. Free under the AGPL.">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://mac.learnlinuxforwork.com/">
 <meta property="og:title" content="Linux-on-Mac — Learn Linux for Work">
@@ -53,6 +53,25 @@
   pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
         overflow-x: auto; font-size: 14px; margin: 0 0 12px; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+  .hero-actions { margin: 0 0 28px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 4px 0 0; }
+  .tile { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--bg); }
+  .tile .icon { font-size: 1.6rem; line-height: 1; display: block; margin-bottom: 8px; }
+  .tile strong { display: block; margin-bottom: 4px; }
+  .tile span { color: var(--text-2); font-size: 14px; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps > li { position: relative; padding: 0 0 16px 46px; counter-increment: step; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px;
+        border-radius: 50%; background: var(--accent); color: var(--accent-text); font-weight: 700;
+        display: flex; align-items: center; justify-content: center; }
+  .steps > li > strong { display: block; margin: 4px 0 6px; }
+  .distros { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .distro { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+  .distro strong { display: block; }
+  .distro span { color: var(--text-2); font-size: 13px; }
+  details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 0 0 10px; background: var(--bg); }
+  details > summary { cursor: pointer; font-weight: 600; }
+  details[open] > summary { margin-bottom: 10px; }
   table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 15px; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
   .card h3 { font-size: 1rem; margin: 16px 0 8px; }
@@ -61,119 +80,157 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">Learn Linux for Work · Free guide · AGPL-3.0-or-later</p>
+  <p class="eyebrow">🍎 Learn Linux for Work · Free and open source</p>
   <h1>Linux-on-Mac</h1>
-  <p class="lead">Guides and scripts for running Linux on Apple Intel Macs from 2015 on. Install Ubuntu LTS or Rocky Linux with a step-by-step wizard, then fix the Mac hardware. Each guide covers how to diagnose, fix, check and undo. Read them here, or download the files and use them.</p>
+  <p class="lead">Give your older Intel Mac a second life with Linux. A step-by-step wizard installs Ubuntu LTS or Rocky Linux, and ready-to-run scripts fix the things that don't work out of the box. Every fix can be undone.</p>
+  <div class="actions hero-actions">
+    <a class="btn btn--primary" href="install-linux.html">💿 Install Linux on your Mac</a>
+    <a class="btn" href="downloads/linux-on-mac.tar.gz" download>⬇️ Download everything</a>
+    <a class="btn" href="https://github.com/learnlinuxforwork/Linux-on-Mac/fork">🍴 Fork on GitHub</a>
+    <a class="btn" href="https://github.com/learnlinuxforwork/Linux-on-Mac">View on GitHub</a>
+  </div>
 
-  <section class="card" id="guides">
-    <h2>📚 Guides</h2>
-    <table>
-      <tr><th>Guide</th><th>What it covers</th></tr>
-      <tr><td><a href="install-linux.html"><strong>Install Ubuntu LTS or Rocky Linux on an Intel Mac</strong></a></td><td>Ubuntu 26.04 LTS or Rocky Linux 10+ on 2015-and-later Intel Macs, dual boot or Linux only. A wizard checks the Mac, makes room, downloads and verifies the installer, asks you to plug in a USB stick and writes it. Also covers keyboards the Mac doesn't detect at power-on, and <a href="install-linux.html#fix-boot">fixing the EFI Boot screen after install</a>.</td></tr>
-      <tr><td><a href="#problem"><strong>No sound from the built-in speakers (Cirrus CS8409)</strong></a></td><td>iMac 2017–2019 and MacBook Pro 2016–2017: the speakers stay silent under Linux. Installs our reviewed copy of the community driver.</td></tr>
-    </table>
-    <div class="actions">
-      <a class="btn btn--primary" href="install-linux.html">Start: install Linux on your Mac</a>
-      <a class="btn" href="downloads/linux-on-mac.tar.gz" download>Download all scripts</a>
+  <section class="card" id="inside">
+    <h2>📦 What's inside</h2>
+    <div class="tiles">
+      <div class="tile"><span class="icon">💿</span><strong>Install wizard</strong><span>Makes a USB installer for Ubuntu LTS or Rocky Linux 10+, makes room on the disk and walks you through dual boot.</span></div>
+      <div class="tile"><span class="icon">🚦</span><strong>Boot fix</strong><span>Starts the Mac straight into Linux instead of stopping at the grey EFI Boot screen.</span></div>
+      <div class="tile"><span class="icon">🔊</span><strong>Speaker fix</strong><span>For iMacs and MacBook Pros that show a sound output but stay silent.</span></div>
+      <div class="tile"><span class="icon">🔍</span><strong>A Mac checker</strong><span>Plain PASS / FAIL answers: is your Mac covered, and is the fix working? Changes nothing.</span></div>
+      <div class="tile"><span class="icon">🧰</span><strong>One-command install</strong><span>For Ubuntu, Red Hat and Rocky Linux, plus a ready-made NixOS module.</span></div>
+      <div class="tile"><span class="icon">↩️</span><strong>Easy undo</strong><span>One command puts everything back the way it was.</span></div>
+      <div class="tile"><span class="icon">📘</span><strong>Step-by-step guides</strong><span>Every step explained, if you'd rather do it by hand.</span></div>
+      <div class="tile"><span class="icon">🛡️</span><strong>Reviewed first</strong><span>The driver was read and checked before it was recommended, and we ship our own copy of that version.</span></div>
     </div>
-  </section>
-
-  <nav class="toc card">
-    <a href="#downloads">⬇️ Downloads</a>
-    <a href="install-linux.html">🐧 Install Linux</a>
-    <a href="#problem">🔊 Speakers</a>
-    <a href="#check">🔍 Check</a>
-    <a href="#review">🛡️ Driver review</a>
-    <a href="#install">🧰 Install</a>
-    <a href="#verify">✅ Verify</a>
-    <a href="#updates">🔄 Kernel updates</a>
-    <a href="#uninstall">↩️ Uninstall</a>
-    <a href="#license">📜 License</a>
-    <a href="#credits">🙏 Credits</a>
-  </nav>
-
-  <section class="card" id="downloads">
-    <h2>⬇️ Downloads</h2>
-    <p>Everything you need to use the guides. Our files are licensed under the <a href="downloads/LICENSE">GNU AGPL v3.0 or later</a>; the copy of the CS8409 driver in <code>vendor/</code> keeps its own GPL-2.0 license.</p>
-    <table>
-      <tr><th>File</th><th>What it does</th></tr>
-      <tr><td><a href="downloads/linux-on-mac.tar.gz" download><strong>linux-on-mac.tar.gz</strong></a></td><td>All of the files below in one archive, plus our reviewed copy of the CS8409 driver (<code>vendor/</code>)</td></tr>
-      <tr><th colspan="2">Install Linux (<a href="install-linux.html">guide</a>)</th></tr>
-      <tr><td><a href="downloads/scripts/install-linux-on-mac.sh" download><code>install-linux-on-mac.sh</code></a></td><td><strong>Start here (macOS).</strong> The step-by-step wizard: runs the scripts below in order</td></tr>
-      <tr><td><a href="downloads/scripts/mac-check.sh" download><code>mac-check.sh</code></a></td><td>macOS, read-only: model, T2 chip, FileVault, SIP, Fusion Drive, free space</td></tr>
-      <tr><td><a href="downloads/scripts/mac-prepare-disk.sh" download><code>mac-prepare-disk.sh</code></a></td><td>macOS: shrinks macOS and leaves empty space for Linux (dual boot). Has <code>--dry-run</code></td></tr>
-      <tr><td><a href="downloads/scripts/mac-make-usb.sh" download><code>mac-make-usb.sh</code></a></td><td>macOS: downloads Ubuntu LTS or Rocky 10+, checks SHA-256, asks you to plug in a USB stick, writes it</td></tr>
-      <tr><td><a href="downloads/scripts/linux-make-usb.sh" download><code>linux-make-usb.sh</code></a></td><td>The same, on any Linux computer</td></tr>
-      <tr><td><a href="downloads/scripts/mac-startup-disk-boot.sh" download><code>mac-startup-disk-boot.sh</code></a></td><td>macOS, experimental: makes the stick selectable in Startup Disk when the keyboard isn't detected at power-on</td></tr>
-      <tr><td><a href="downloads/scripts/linux-postinstall.sh" download><code>linux-postinstall.sh</code></a></td><td>Linux: updates, firmware, fan control, Wi-Fi driver, hardware checks. Run with <code>sudo</code></td></tr>
-      <tr><td><a href="downloads/scripts/linux-fix-boot.sh" download><code>linux-fix-boot.sh</code></a></td><td>Linux: start straight into Linux, with no EFI Boot / installer screen. <code>--macos-next</code>, <code>--refind</code>, <code>--menu N</code>. Run with <code>sudo</code></td></tr>
-      <tr><td><a href="downloads/scripts/lib-linux-on-mac.sh" download><code>lib-linux-on-mac.sh</code></a></td><td>Shared helpers used by the scripts above</td></tr>
-      <tr><td><a href="downloads/guides/install-linux-on-mac.md" download><code>install-linux-on-mac.md</code></a></td><td>The install guide as Markdown</td></tr>
-      <tr><th colspan="2">Speakers (CS8409)</th></tr>
-      <tr><td><a href="downloads/scripts/validate-mac-audio.sh" download><code>validate-mac-audio.sh</code></a></td><td>Validates the Mac against the Linux-on-Mac audio baseline (Apple hardware, supported model and chip, supported OS, driver active) with PASS/FAIL lines. Read-only.</td></tr>
-      <tr><td><a href="downloads/scripts/install-cs8409-driver.sh" download><code>install-cs8409-driver.sh</code></a></td><td>Installs <strong>our reviewed copy</strong> of the driver (upstream commit <code>1931615</code>) on Ubuntu, from a root-owned folder. Nothing is downloaded from the upstream repository. Run with <code>sudo</code>.</td></tr>
-      <tr><td><a href="downloads/scripts/check-upstream-cs8409.sh" download><code>check-upstream-cs8409.sh</code></a></td><td>Read-only: has upstream changed since our copy was reviewed? <code>--diff</code> shows the changes</td></tr>
-      <tr><td><a href="downloads/scripts/uninstall-cs8409-driver.sh" download><code>uninstall-cs8409-driver.sh</code></a></td><td>Removes the driver and restores the stock kernel module. Run with <code>sudo</code>.</td></tr>
-      <tr><td><a href="downloads/guides/imac-cs8409-audio.md" download><code>imac-cs8409-audio.md</code></a></td><td>The speaker guide as Markdown</td></tr>
-      <tr><td><a href="downloads/LICENSE" download><code>LICENSE</code></a></td><td>GNU Affero General Public License v3</td></tr>
-    </table>
-    <h3>Quick start</h3>
-<pre><code>curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
-tar -xzf linux-on-mac.tar.gz
-cd linux-on-mac/scripts
-./install-linux-on-mac.sh            # on the Mac, in macOS: install Linux
-./validate-mac-audio.sh              # later, in Linux: speaker baseline check
-sudo ./install-cs8409-driver.sh
-sudo reboot</code></pre>
-    <p class="muted">Read a script before you run it with sudo. The speaker install script installs a kernel module.</p>
-    <h3>Fork the repository</h3>
-    <p>Want your own copy to change and share? Fork it on GitHub.</p>
-    <div class="actions">
-      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-on-Mac/fork">Fork on GitHub</a>
-      <a class="btn" href="https://github.com/learnlinuxforwork/Linux-on-Mac">View on GitHub</a>
-    </div>
-  </section>
-
-  <section class="card" id="problem">
-    <h2>🔊 No sound from iMac / MacBook Pro speakers (Cirrus CS8409)</h2>
-    <p><strong>Symptom:</strong> Linux shows a "Built-in Audio Analog Stereo" output, nothing is muted, and apps seem to play audio, but nothing comes out of the built-in speakers.</p>
-    <p><strong>Cause:</strong> these Macs use a Cirrus Logic <strong>CS8409</strong> audio chip that drives separate speaker amplifiers. The CS8409 driver in the standard Linux kernel only supports the Dell versions of this chip, so it never sets up Apple's speaker amplifiers. Audio gets to the chip, but never reaches the speakers.</p>
-    <p><strong>Fix:</strong> install the community driver <a href="https://github.com/davidjo/snd_hda_macbookpro">davidjo/snd_hda_macbookpro</a>, from <strong>our own reviewed copy</strong> shipped in the download. It rebuilds the kernel's <code>snd-hda-codec-cs8409</code> module with Apple support and installs it with DKMS. The original module is kept and can be restored.</p>
-    <p class="muted">No first-party fix exists for the speakers. Without a third-party driver, your options are the headphone jack (may work on the stock driver), USB audio, or Bluetooth.</p>
-  </section>
-
-  <section class="card" id="check">
-    <h2>🔍 1. Confirm you have this problem</h2>
-    <p>Run <code>./validate-mac-audio.sh</code>, or check by hand:</p>
-<pre><code>cat /sys/class/dmi/id/product_name
-grep -E 'Codec|Subsystem Id' /proc/asound/card*/codec#0</code></pre>
-    <p>You should see <code>Codec: Cirrus Logic CS8409</code> and one of these subsystem IDs:</p>
-    <table>
-      <tr><th>Subsystem ID</th><th>Mac</th></tr>
-      <tr><td><code>0x106b0e00</code></td><td>iMac 18,1</td></tr>
-      <tr><td><code>0x106b0f00</code></td><td>iMac 18,2</td></tr>
-      <tr><td><code>0x106b1000</code></td><td>iMac 18,3 / 19,1</td></tr>
-      <tr><td><code>0x106b3300</code></td><td>MacBook Pro 13,1 / 14,1</td></tr>
-      <tr><td><code>0x106b3600</code></td><td>MacBook Pro 14,2</td></tr>
-      <tr><td><code>0x106b3900</code></td><td>MacBook Pro 14,3</td></tr>
-    </table>
-    <p>Then make sure the sound software isn't the problem. If <code>wpctl status</code> lists a sink, it isn't <code>[MUTED]</code>, and <code>speaker-test -c2 -t sine -l1</code> runs without errors but you hear nothing, it's the driver.</p>
-  </section>
-
-  <section class="card" id="review">
-    <h2>🛡️ 2. Review the driver before you install it</h2>
-    <p>The driver runs in the kernel, so read it before you install it. A review of commit <strong><code>1931615</code></strong> (2026-11-14) found:</p>
-    <ul>
-      <li><strong>Install scripts:</strong> on Ubuntu they unpack only <code>sound/hda</code> from Ubuntu's own <code>linux-source</code> package. On other distros they download kernel source only from <code>cdn.kernel.org</code>. Then they apply two patches, build one module and register it with DKMS. They don't use <code>curl | sh</code>, encoded commands, cron jobs, services, or changes to <code>/etc</code> or user accounts.</li>
-      <li><strong>Driver code:</strong> ordinary HDA codec and I2C amplifier setup. It doesn't use sockets, file I/O, user-mode helpers, credential changes or symbol lookups. The one hook it uses (<code>exec_verb</code>) is the same mechanism the official Dell code uses.</li>
-      <li><strong>One weakness (not malicious):</strong> DKMS rebuilds the driver as root from wherever it was cloned, on every kernel update. Clone it into a root-owned folder, not your home directory. The install script does this.</li>
-    </ul>
-    <p>We keep our own copy of that reviewed commit in this project (<code>vendor/snd_hda_macbookpro</code>, GPL-2.0), and everything installs from it, so a later push upstream can't change what you install. A weekly check, and <code>check-upstream-cs8409.sh</code> before each install, flag upstream changes so they can be reviewed and merged.</p>
   </section>
 
   <section class="card" id="install">
-    <h2>🧰 3. Install</h2>
-    <p>On Ubuntu, run <code>sudo ./install-cs8409-driver.sh</code>, then <code>sudo reboot</code>. Or run the same steps by hand:</p>
+    <h2>💿 Install Linux on your Mac</h2>
+    <p>For Intel iMac, MacBook Pro, MacBook Air, Mac mini and Mac Pro from 2015 on. Dual boot with macOS, or Linux only. Supported: <strong>Ubuntu LTS only</strong> (26.04 by default) and <strong>Rocky Linux 10 or higher</strong>.</p>
+    <p>On the Mac, in macOS Terminal:</p>
+<pre><code>curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
+tar -xzf linux-on-mac.tar.gz &amp;&amp; cd linux-on-mac/scripts
+./install-linux-on-mac.sh</code></pre>
+    <p>The wizard checks your Mac, makes room, downloads and verifies the installer, asks you to plug in a USB stick and writes it. The guide also covers keyboards the Mac doesn't detect at power-on, and <a href="install-linux.html#fix-boot">fixing the EFI Boot screen after install</a>.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="install-linux.html">Read the install guide</a>
+    </div>
+  </section>
+
+  <section class="card" id="macs">
+    <h2>💻 Which Macs get the speaker fix?</h2>
+    <div class="distros">
+      <div class="distro"><strong>🖥️ iMac 18,1 · 18,2 · 18,3 · 19,1</strong><span>2017 to 2019</span></div>
+      <div class="distro"><strong>💻 MacBook Pro 13,x · 14,x</strong><span>2016 to 2017</span></div>
+    </div>
+    <p class="muted" style="margin-top:12px">Not sure which one you have? The checker in step 2 tells you.</p>
+  </section>
+
+  <section class="card" id="supported">
+    <h2>✅ Supported distributions</h2>
+    <p>The speaker fix is built and tested for these four systems only. On anything else, the scripts stop before changing anything.</p>
+    <div class="distros">
+      <div class="distro"><strong>🟠 Ubuntu 26.04 LTS</strong><span>Tested on an iMac 18,2</span></div>
+      <div class="distro"><strong>🔴 Red Hat Enterprise Linux 10.2</strong><span>Supported</span></div>
+      <div class="distro"><strong>🟢 Rocky Linux 10</strong><span>Supported</span></div>
+      <div class="distro"><strong>🔵 NixOS 26.05</strong><span>Supported</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="fix">
+    <h2>🔊 Fix the speakers in 4 steps</h2>
+    <p>Does Linux show a sound output, nothing is muted, but the speakers stay silent? That's a known driver gap on these Macs. Here's the fix.</p>
+    <ol class="steps">
+      <li><strong>Download and unpack</strong>
+<pre><code>curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
+tar -xzf linux-on-mac.tar.gz &amp;&amp; cd linux-on-mac</code></pre></li>
+      <li><strong>Check your Mac</strong> (changes nothing)
+<pre><code>./scripts/validate-mac-audio.sh</code></pre></li>
+      <li><strong>Install the fix</strong>
+<pre><code>sudo ./scripts/install-cs8409-driver.sh    # Ubuntu, Red Hat or Rocky Linux
+./scripts/install-nixos.sh                 # NixOS</code></pre></li>
+      <li><strong>Restart and check again</strong>
+<pre><code>sudo reboot
+./scripts/validate-mac-audio.sh</code></pre>
+        <p>You should see <code>RESULT: baseline met</code>, and hear sound from the built-in speakers. 🎉</p></li>
+    </ol>
+    <p class="muted">Changed your mind? <code>sudo ./scripts/uninstall-cs8409-driver.sh</code> (or <code>./scripts/install-nixos.sh --remove</code> on NixOS) puts the original driver back.</p>
+  </section>
+
+  <section class="card" id="downloads">
+    <h2>⬇️ Downloads</h2>
+    <p>Our files are free under the <a href="downloads/LICENSE">GNU AGPL v3.0 or later</a>; the copy of the speaker driver in <code>vendor/</code> keeps its own GPL-2.0 license. The first link has it all in one file.</p>
+    <table>
+      <tr><th>File</th><th>What it's for</th></tr>
+      <tr><td>📦 <a href="downloads/linux-on-mac.tar.gz" download><strong>linux-on-mac.tar.gz</strong></a></td><td>Everything below in one download, plus our reviewed copy of the speaker driver (<code>vendor/</code>)</td></tr>
+      <tr><th colspan="2">💿 Install Linux (<a href="install-linux.html">guide</a>)</th></tr>
+      <tr><td>🧙 <a href="downloads/scripts/install-linux-on-mac.sh" download><code>install-linux-on-mac.sh</code></a></td><td><strong>Start here (macOS).</strong> The step-by-step wizard: runs the scripts below in order</td></tr>
+      <tr><td>🔍 <a href="downloads/scripts/mac-check.sh" download><code>mac-check.sh</code></a></td><td>macOS, read-only: model, T2 chip, FileVault, SIP, Fusion Drive, free space</td></tr>
+      <tr><td>💽 <a href="downloads/scripts/mac-prepare-disk.sh" download><code>mac-prepare-disk.sh</code></a></td><td>macOS: shrinks macOS and leaves empty space for Linux (dual boot). Has <code>--dry-run</code></td></tr>
+      <tr><td>🔌 <a href="downloads/scripts/mac-make-usb.sh" download><code>mac-make-usb.sh</code></a></td><td>macOS: downloads Ubuntu LTS or Rocky 10+, checks SHA-256, asks you to plug in a USB stick, writes it</td></tr>
+      <tr><td>🐧 <a href="downloads/scripts/linux-make-usb.sh" download><code>linux-make-usb.sh</code></a></td><td>The same, on any Linux computer</td></tr>
+      <tr><td>🧪 <a href="downloads/scripts/mac-startup-disk-boot.sh" download><code>mac-startup-disk-boot.sh</code></a></td><td>macOS, experimental: makes the stick selectable in Startup Disk when the keyboard isn't detected at power-on</td></tr>
+      <tr><td>🛠️ <a href="downloads/scripts/linux-postinstall.sh" download><code>linux-postinstall.sh</code></a></td><td>Linux: updates, firmware, fan control, Wi-Fi driver, hardware checks. Run with <code>sudo</code></td></tr>
+      <tr><td>🚦 <a href="downloads/scripts/linux-fix-boot.sh" download><code>linux-fix-boot.sh</code></a></td><td>Linux: start straight into Linux, with no EFI Boot screen. <code>--macos-next</code>, <code>--refind</code>, <code>--menu N</code>. Run with <code>sudo</code></td></tr>
+      <tr><td>📚 <a href="downloads/scripts/lib-linux-on-mac.sh" download><code>lib-linux-on-mac.sh</code></a></td><td>Shared helpers used by the scripts above</td></tr>
+      <tr><td>📘 <a href="downloads/guides/install-linux-on-mac.md" download><code>install-linux-on-mac.md</code></a></td><td>The install guide as Markdown</td></tr>
+      <tr><th colspan="2">🔊 Speakers (CS8409)</th></tr>
+      <tr><td>🔍 <a href="downloads/scripts/validate-mac-audio.sh" download><code>validate-mac-audio.sh</code></a></td><td>Checks your Mac. Changes nothing</td></tr>
+      <tr><td>🧰 <a href="downloads/scripts/install-cs8409-driver.sh" download><code>install-cs8409-driver.sh</code></a></td><td>Installs the speaker fix from our reviewed copy of the driver (Ubuntu, Red Hat, Rocky). Nothing is downloaded from the upstream repository</td></tr>
+      <tr><td>❄️ <a href="downloads/scripts/install-nixos.sh" download><code>install-nixos.sh</code></a> + <a href="downloads/nixos/mac-speakers.nix" download><code>mac-speakers.nix</code></a></td><td>Installs the speaker fix on NixOS</td></tr>
+      <tr><td>↩️ <a href="downloads/scripts/uninstall-cs8409-driver.sh" download><code>uninstall-cs8409-driver.sh</code></a></td><td>Undoes the fix (Ubuntu, Red Hat, Rocky)</td></tr>
+      <tr><td>🔁 <a href="downloads/scripts/check-upstream-cs8409.sh" download><code>check-upstream-cs8409.sh</code></a></td><td>Read-only: has upstream changed since our copy was reviewed? <code>--diff</code> shows the changes</td></tr>
+      <tr><td>📘 <a href="downloads/guides/imac-cs8409-audio.md" download><code>imac-cs8409-audio.md</code></a></td><td>The speaker guide, step by step</td></tr>
+    </table>
+    <p class="muted">Read a script before you run it with sudo: the speaker install script adds a driver to your system.</p>
+  </section>
+
+  <section class="card" id="details">
+    <h2>🔧 For the curious: how it works</h2>
+    <p>You don't need any of this to fix your speakers. Open a section to learn more.</p>
+
+    <details>
+      <summary>🔊 Why the speakers are silent</summary>
+      <p>These Macs use a Cirrus Logic <strong>CS8409</strong> audio chip that drives separate speaker amplifiers. The standard Linux driver for this chip only knows the Dell versions, so it never switches Apple's amplifiers on. Sound reaches the chip, but never the speakers.</p>
+      <p>The fix is the community driver <a href="https://github.com/davidjo/snd_hda_macbookpro">davidjo/snd_hda_macbookpro</a>, which adds Apple support. We ship our own reviewed copy of it, and the scripts install from that. The original driver is kept, so you can always go back. Without it, your options are the headphone jack, USB audio or Bluetooth.</p>
+    </details>
+
+    <details>
+      <summary>🔍 Checking by hand</summary>
+<pre><code>cat /sys/class/dmi/id/product_name
+grep -E 'Codec|Subsystem Id' /proc/asound/card*/codec#0</code></pre>
+      <p>You should see <code>Codec: Cirrus Logic CS8409</code> and one of these IDs:</p>
+      <table>
+        <tr><th>Subsystem ID</th><th>Mac</th></tr>
+        <tr><td><code>0x106b0e00</code></td><td>iMac 18,1</td></tr>
+        <tr><td><code>0x106b0f00</code></td><td>iMac 18,2</td></tr>
+        <tr><td><code>0x106b1000</code></td><td>iMac 18,3 / 19,1</td></tr>
+        <tr><td><code>0x106b3300</code></td><td>MacBook Pro 13,1 / 14,1</td></tr>
+        <tr><td><code>0x106b3600</code></td><td>MacBook Pro 14,2</td></tr>
+        <tr><td><code>0x106b3900</code></td><td>MacBook Pro 14,3</td></tr>
+      </table>
+      <p>If <code>wpctl status</code> lists an output that isn't <code>[MUTED]</code> and <code>speaker-test -c2 -t sine -l1</code> runs without errors but you hear nothing, it's the driver.</p>
+    </details>
+
+    <details>
+      <summary>🛡️ How the driver was reviewed</summary>
+      <p>The driver runs inside the kernel, so commit <code>1931615</code> (2026-11-14) was read before it was recommended:</p>
+      <ul>
+        <li><strong>Install scripts:</strong> unpack only the sound driver source (from Ubuntu's own package, or from <code>cdn.kernel.org</code>), apply two patches, build one module and register it. No <code>curl | sh</code>, encoded commands, cron jobs, services, or changes to user accounts.</li>
+        <li><strong>Driver code:</strong> ordinary audio chip and amplifier setup. No network, file access, helper programs or privilege changes.</li>
+        <li><strong>One weakness (not malicious):</strong> DKMS rebuilds the driver as root from where it was downloaded, so it must live in a root-owned folder. The install script does this.</li>
+      </ul>
+      <p>We keep our own copy of that reviewed commit in this project (<code>vendor/snd_hda_macbookpro</code>, GPL-2.0), and everything installs from it, so a later change upstream can't change what you install. A weekly check, and <code>check-upstream-cs8409.sh</code> before each install, flag upstream changes so they can be reviewed and merged.</p>
+    </details>
+
+    <details>
+      <summary>🧰 What the install does on each system</summary>
+      <ul>
+        <li><strong>🟠 Ubuntu 26.04:</strong> installs build tools, DKMS and Ubuntu's <code>linux-source</code>, then DKMS builds and installs the driver. HWE and custom kernels aren't supported.</li>
+        <li><strong>🔴 Red Hat 10.2 / 🟢 Rocky 10:</strong> turns on CodeReady Builder and EPEL, installs DKMS and <code>kernel-devel</code>, and the driver builds from kernel.org source. Red Hat must be registered first (<code>sudo rhc connect</code>).</li>
+        <li><strong>🔵 NixOS 26.05:</strong> adds <code>mac-speakers.nix</code> and our copy of the driver (<code>mac-speakers-driver/</code>) to your configuration. NixOS builds the driver from your kernel's own source (6.17 or newer) and rebuilds it with every kernel update.</li>
+      </ul>
+      <p>By hand on Ubuntu:</p>
 <pre><code>curl -LO https://mac.learnlinuxforwork.com/downloads/linux-on-mac.tar.gz
 tar -xzf linux-on-mac.tar.gz
 sudo apt install -y build-essential dkms linux-source-$(uname -r | cut -d- -f1)
@@ -181,29 +238,26 @@ sudo mkdir -p /opt/snd_hda_macbookpro
 sudo cp -R linux-on-mac/vendor/snd_hda_macbookpro/. /opt/snd_hda_macbookpro/
 cd /opt/snd_hda_macbookpro &amp;&amp; sudo ./install.cirrus.driver.sh -i
 sudo reboot</code></pre>
-    <p>The first build step can take several minutes, because it searches the whole compressed kernel source archive. A good install ends by listing <code>snd-hda-codec-cs8409.ko.zst</code> under <code>/lib/modules/&lt;kernel&gt;/updates/dkms</code>.</p>
-  </section>
+    </details>
 
-  <section class="card" id="verify">
-    <h2>✅ 4. Verify</h2>
-    <p>After the reboot, run <code>./validate-mac-audio.sh</code> again, or check by hand:</p>
-<pre><code>modinfo -n snd_hda_codec_cs8409          # path under updates/dkms/
+    <details>
+      <summary>✅ Checking it worked, by hand</summary>
+<pre><code>modinfo -n snd_hda_codec_cs8409          # a path under updates/
 journalctl -k -b | grep -i 'trying APPLE'
 speaker-test -c2 -t sine -f 440 -l1</code></pre>
-    <p>Expect <code>Primary patch_cs8409 NOT FOUND trying APPLE</code>. That means the driver found no Dell match and is using its Apple setup. You should hear the tone from the built-in speakers. The kernel log line <code>module verification failed … tainting kernel</code> is expected for a self-built module when Secure Boot is off.</p>
-  </section>
+      <p><code>Primary patch_cs8409 NOT FOUND trying APPLE</code> is good news: the driver is using its Apple setup. A kernel log line saying <code>module verification failed … tainting kernel</code> is normal for a self-built driver.</p>
+    </details>
 
-  <section class="card" id="updates">
-    <h2>🔄 5. After kernel updates</h2>
-    <p>DKMS rebuilds the driver automatically for each new kernel, but the build needs the matching <code>linux-source</code> package. If sound stops after an update, run <code>sudo ./install-cs8409-driver.sh</code> again and reboot. Ubuntu HWE kernels have no <code>linux-source</code> package, so this method doesn't work on them.</p>
-  </section>
+    <details>
+      <summary>🔄 After system updates</summary>
+      <p><strong>Ubuntu, Red Hat, Rocky:</strong> DKMS rebuilds the driver for each new kernel. If sound stops after an update, run the install script again and restart. <strong>NixOS:</strong> nothing to do; it rebuilds automatically.</p>
+    </details>
 
-  <section class="card" id="uninstall">
-    <h2>↩️ 6. Uninstall</h2>
-    <p>Run <code>sudo ./uninstall-cs8409-driver.sh</code>, then <code>sudo reboot</code>. This restores the original kernel module.</p>
-    <h3>Known issues (upstream)</h3>
-    <p>The driver author lists these as still being worked on: audio after suspend/resume, headset microphones, and the internal microphone being blocked when a headset is plugged in.</p>
-    <p class="muted">Tested on an iMac 18,2 (21.5-inch, 2017) running Ubuntu 26.04.1 LTS with kernel 7.0.0-44-generic.</p>
+    <details>
+      <summary>⚠️ Known issues</summary>
+      <p>The driver's author is still working on: sound after sleep/wake, headset microphones, and the built-in microphone being blocked while a headset is plugged in.</p>
+      <p class="muted">Tested on an iMac 18,2 (21.5-inch, 2017) running Ubuntu 26.04.1 LTS with kernel 7.0.0-44-generic.</p>
+    </details>
   </section>
 
   <section class="card" id="license">
@@ -219,15 +273,17 @@ speaker-test -c2 -t sine -f 440 -l1</code></pre>
   <section class="card" id="credits">
     <h2>🙏 Credits and trademarks</h2>
     <p>Linux-on-Mac is independent. It is <strong>not affiliated with, sponsored by or endorsed by</strong> Apple Inc., Cirrus Logic, Inc., or the authors of the driver named below.</p>
-    <p>The guide, the site and the scripts are original work of Shea's Tech, LLC, released under the GNU AGPL v3.0 or later. The download also includes one third-party project, <strong>unmodified and under its own GPL-2.0 license</strong>: our reviewed copy of davidjo's speaker driver in <code>vendor/snd_hda_macbookpro</code>. The install script installs the driver from that copy and runs that project's own installer.</p>
+    <p>The guides, the site, the scripts (the Linux install scripts, <code>validate-mac-audio.sh</code>, <code>install-cs8409-driver.sh</code>, <code>install-nixos.sh</code>, <code>uninstall-cs8409-driver.sh</code>, <code>check-upstream-cs8409.sh</code>) and the NixOS module (<code>mac-speakers.nix</code>) are original work of Shea's Tech, LLC, released under the GNU AGPL v3.0 or later. The download also includes one third-party project, <strong>unmodified and under its own GPL-2.0 license</strong>: our reviewed copy of davidjo's speaker driver in <code>vendor/snd_hda_macbookpro</code>. The install scripts install the driver from that copy and run that project's own installer.</p>
     <table>
       <tr><th>Product or mark</th><th>Belongs to</th><th>Used here for</th></tr>
-      <tr><td>snd_hda_macbookpro (Apple CS8409 speaker driver)</td><td>davidjo and contributors, GPL-2.0</td><td>The kernel driver that makes the built-in speakers work. Reviewed at commit <code>1931615</code>; our unmodified copy ships in <code>vendor/</code> and is what the install script installs. <a href="https://github.com/davidjo/snd_hda_macbookpro" target="_blank" rel="noopener">github.com/davidjo/snd_hda_macbookpro</a></td></tr>
-      <tr><td>Apple, Mac, iMac, MacBook Pro, MacBook Air, macOS</td><td>Apple Inc.</td><td>The hardware these guides cover. <a href="https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html" target="_blank" rel="noopener">apple.com trademark list</a></td></tr>
+      <tr><td>snd_hda_macbookpro (Apple CS8409 speaker driver)</td><td>davidjo and contributors, GPL-2.0</td><td>The kernel driver that makes the built-in speakers work. Reviewed at commit <code>1931615</code>; our unmodified copy ships in <code>vendor/</code> and is what the install scripts install. <a href="https://github.com/davidjo/snd_hda_macbookpro" target="_blank" rel="noopener">github.com/davidjo/snd_hda_macbookpro</a></td></tr>
+      <tr><td>Apple, Mac, iMac, MacBook Pro, MacBook Air, Mac mini, Mac Pro, macOS</td><td>Apple Inc.</td><td>The hardware and operating system these guides cover. <a href="https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html" target="_blank" rel="noopener">apple.com trademark list</a></td></tr>
       <tr><td>Cirrus Logic, CS8409</td><td>Cirrus Logic, Inc.</td><td>The audio chip in these Macs. <a href="https://www.cirrus.com" target="_blank" rel="noopener">cirrus.com</a></td></tr>
       <tr><td>Linux kernel, DKMS</td><td>The Linux kernel and DKMS projects</td><td>The kernel source the driver is built from, and the tool that rebuilds it after kernel updates.</td></tr>
-      <tr><td>Ubuntu</td><td>Canonical Ltd.</td><td>The Linux distribution the install script supports and was tested on.</td></tr>
-      <tr><td>Rocky Linux</td><td>Rocky Enterprise Software Foundation</td><td>A distribution the Linux install scripts support.</td></tr>
+      <tr><td>Ubuntu</td><td>Canonical Ltd.</td><td>A supported distribution the wizard installs; speaker fix tested on an iMac 18,2.</td></tr>
+      <tr><td>Red Hat, RHEL</td><td>Red Hat, Inc.</td><td>A supported distribution.</td></tr>
+      <tr><td>Rocky Linux</td><td>Rocky Enterprise Software Foundation</td><td>A supported distribution the wizard installs.</td></tr>
+      <tr><td>NixOS</td><td>NixOS Foundation</td><td>A supported distribution.</td></tr>
     </table>
   </section>
 

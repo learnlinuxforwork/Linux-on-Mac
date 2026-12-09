@@ -67,7 +67,7 @@ Check your Mac: in macOS run `./mac-check.sh`, or look at  → About This Mac �
 | Wi-Fi BCM43602 (iMac 2015–2017, MacBook Pro 2015–2017) | ✅ `brcmfmac` | ✅ `brcmfmac` |
 | Wi-Fi BCM4360 (MacBook Air 2015–2017, some others) | ✅ `bcmwl-kernel-source` | ⚠️ RPM Fusion `akmod-wl`, or USB Wi-Fi / Ethernet |
 | Bluetooth, USB, Thunderbolt 3, Ethernet | ✅ | ✅ |
-| Speakers on iMac 2017–2019 / MacBook Pro 2016–2017 (Cirrus CS8409) | ⚠️ Needs the [CS8409 fix](https://mac.learnlinuxforwork.com/#problem) | ⚠️ Manual fix only |
+| Speakers on iMac 2017–2019 / MacBook Pro 2016–2017 (Cirrus CS8409) | ⚠️ Needs the [CS8409 fix](https://mac.learnlinuxforwork.com/#fix) | ⚠️ Needs the [CS8409 fix](https://mac.learnlinuxforwork.com/#fix) (Rocky 10) |
 | FaceTime HD camera (PCIe, most models up to 2017) | ⚠️ Community `facetimehd` driver | ⚠️ Community `facetimehd` driver |
 | Fans | ✅ `mbpfan` (firmware also controls them) | ✅ Firmware control |
 
@@ -288,7 +288,7 @@ tar -xzf linux-on-mac.tar.gz && cd linux-on-mac/scripts
 sudo ./linux-postinstall.sh
 ```
 
-It updates the system, installs firmware and `efibootmgr`, sets up `mbpfan` fan control (where packaged), installs Broadcom's `wl` Wi-Fi driver when your chip needs it (Ubuntu), and checks for the FaceTime camera and the CS8409 speaker chip. If you have the CS8409 chip, follow the [speaker fix](https://mac.learnlinuxforwork.com/#problem).
+It updates the system, installs firmware and `efibootmgr`, sets up `mbpfan` fan control (where packaged), installs Broadcom's `wl` Wi-Fi driver when your chip needs it (Ubuntu), and checks for the FaceTime camera and the CS8409 speaker chip. If you have the CS8409 chip, follow the [speaker fix](https://mac.learnlinuxforwork.com/#fix).
 
 Then set **Settings → Displays → Scale 200%** on Retina screens.
 
@@ -410,7 +410,7 @@ On a Mac, **Alt = Option** and the **Windows key = Command**. In Linux, the Wind
 | Grey Mac startup screen (**EFI Boot**, macOS disk) at every start, without holding a key | The saved startup disk is missing (usually the USB stick). Select **EFI Boot**, **hold Ctrl and press Enter** (the arrow turns circular). If it doesn't stick, set it from macOS Recovery with `bless … --setBoot` ([Part 7](#fix-boot)) |
 | *Try or Install Ubuntu* menu at every start | The USB stick is still starting: unplug it, start Ubuntu, `sudo ./linux-fix-boot.sh` |
 | No Wi-Fi | Use Ethernet, then `sudo ./linux-postinstall.sh` and restart |
-| No sound from the built-in speakers | [CS8409 fix](https://mac.learnlinuxforwork.com/#problem) |
+| No sound from the built-in speakers | [CS8409 fix](https://mac.learnlinuxforwork.com/#fix) |
 | `bless … --setBoot` gives `0xe00002e2` | Expected with SIP on: use Startup Disk, or a keyboard the Mac detects at power-on |
 | Disk Utility can't shrink macOS | Turn FileVault off and wait; free up space; run First Aid; or paste `diskutil list` into a support request |
 | Strange start-up behaviour | Reset NVRAM: **Alt + Windows + P + R** (Option + ⌘ + P + R) for 20 s. This also clears the saved startup disk |

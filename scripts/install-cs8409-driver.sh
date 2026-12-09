@@ -5,13 +5,15 @@
 #
 # install-cs8409-driver.sh — Linux-on-Mac baseline: built-in speakers.
 #
-# Brings a used Intel Mac running Ubuntu up to the Linux-on-Mac audio baseline.
+# Brings a used Intel Mac up to the Linux-on-Mac audio baseline.
+# Supported: Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10 (NixOS 26.05 uses the
+# NixOS module instead: see scripts/install-nixos.sh).
 # It checks that this is Apple Mac hardware with the Cirrus CS8409 chip, installs
-# the build tools and Ubuntu's kernel source, copies the third-party speaker
-# driver from OUR reviewed copy (vendor/snd_hda_macbookpro: davidjo's code at
-# upstream commit 1931615, unmodified, GPL-2.0) into a root-owned folder, and
-# has DKMS build and install it. Nothing is downloaded from the driver's own
-# repository. Run with sudo, then reboot.
+# the build tools and kernel headers (and Ubuntu's kernel source), copies the
+# third-party speaker driver from OUR reviewed copy (vendor/snd_hda_macbookpro:
+# davidjo's code at upstream commit 1931615, unmodified, GPL-2.0) into a
+# root-owned folder, and has DKMS build and install it. Nothing is downloaded
+# from the driver's own repository. Run with sudo, then reboot.
 # Re-run it after a kernel update if the speakers go silent again.
 #
 # Before installing it checks (read-only) whether upstream has changed since our
@@ -51,11 +53,15 @@ grep -qs 'Cirrus Logic CS8409' /proc/asound/card*/codec#* \
   || die "no Cirrus Logic CS8409 audio chip found: this fix does not apply to this Mac"
 # shellcheck disable=SC1091
 . /etc/os-release
-case "${ID:-} ${ID_LIKE:-}" in
-  *ubuntu*) ;;
-  *) die "this installer supports Ubuntu (and Ubuntu-based distros) only" ;;
+ver="${VERSION_ID:-0}"; major="${ver%%.*}"; minor="${ver#*.}"; [ "$minor" = "$ver" ] && minor=0
+case "${ID:-}" in
+  ubuntu) [ "$ver" = "26.04" ] && os=ubuntu ;;
+  rhel)   [ "$major" = 10 ] && [ "${minor%%.*}" -ge 2 ] && os=rhel ;;
+  rocky)  [ "$major" = 10 ] && os=rocky ;;
+  nixos)  die "on NixOS, use the NixOS module instead: ./scripts/install-nixos.sh (no sudo)" ;;
 esac
-echo "Apple $(cat /sys/class/dmi/id/product_name) with Cirrus CS8409 on ${PRETTY_NAME:-Ubuntu}: OK"
+[ -n "${os:-}" ] || die "unsupported system: ${PRETTY_NAME:-unknown}. Supported: Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10, NixOS 26.05"
+echo "Apple $(cat /sys/class/dmi/id/product_name) with Cirrus CS8409 on ${PRETTY_NAME}: OK"
 
 # Our copy: next to this script (from the tarball or a checkout), else from our site.
 VENDOR="$HERE/../vendor/snd_hda_macbookpro"
@@ -78,12 +84,34 @@ fi
 kver_full=$(uname -r)
 kver=${kver_full%%-*}
 
-step "Installing build tools, kernel headers and Ubuntu's kernel source ($kver)"
-apt-get update
-apt-get install -y build-essential dkms "linux-headers-$kver_full" \
-  || die "could not install the build tools or kernel headers"
-apt-get install -y "linux-source-$kver" \
-  || die "no linux-source-$kver package: HWE and custom kernels aren't supported"
+case "$os" in
+  ubuntu)
+    step "Installing build tools, kernel headers and Ubuntu's kernel source ($kver)"
+    apt-get update
+    apt-get install -y build-essential dkms wget patch "linux-headers-$kver_full" \
+      || die "could not install the build tools or kernel headers"
+    apt-get install -y "linux-source-$kver" \
+      || die "no linux-source-$kver package: HWE and custom kernels aren't supported"
+    ;;
+  rhel|rocky)
+    step "Turning on the extra repositories DKMS needs (CodeReady Builder and EPEL)"
+    if [ "$os" = rhel ]; then
+      subscription-manager status >/dev/null 2>&1 || rhc status >/dev/null 2>&1 \
+        || die "this RHEL system isn't registered: run 'sudo rhc connect' first"
+      subscription-manager repos --enable "codeready-builder-for-rhel-10-$(uname -m)-rpms"
+      dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
+    else
+      dnf install -y epel-release
+      crb enable
+    fi
+    step "Installing build tools and kernel headers for $kver_full"
+    dnf install -y gcc make wget patch tar xz bzip2 elfutils-libelf-devel dkms \
+      "kernel-devel-$kver_full" "kernel-headers" \
+      || die "could not install the build tools or kernel-devel-$kver_full (update and reboot into the newest kernel, then retry)"
+    echo "Note: RHEL and Rocky kernels are built from Linux ${kver%.*} with many backports; the driver"
+    echo "      builds against kernel.org's ${kver%.*} source. If the build fails, see the guide's RHEL notes."
+    ;;
+esac
 
 step "Copying the driver to $DEST (root-owned)"
 if [ -x "$DEST/install.cirrus.driver.sh" ]; then

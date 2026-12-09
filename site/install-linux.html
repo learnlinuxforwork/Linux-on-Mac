@@ -53,6 +53,25 @@
   pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
         overflow-x: auto; font-size: 14px; margin: 0 0 12px; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+  .hero-actions { margin: 0 0 28px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 4px 0 0; }
+  .tile { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--bg); }
+  .tile .icon { font-size: 1.6rem; line-height: 1; display: block; margin-bottom: 8px; }
+  .tile strong { display: block; margin-bottom: 4px; }
+  .tile span { color: var(--text-2); font-size: 14px; }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps > li { position: relative; padding: 0 0 16px 46px; counter-increment: step; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px;
+        border-radius: 50%; background: var(--accent); color: var(--accent-text); font-weight: 700;
+        display: flex; align-items: center; justify-content: center; }
+  .steps > li > strong { display: block; margin: 4px 0 6px; }
+  .distros { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .distro { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+  .distro strong { display: block; }
+  .distro span { color: var(--text-2); font-size: 13px; }
+  details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 0 0 10px; background: var(--bg); }
+  details > summary { cursor: pointer; font-weight: 600; }
+  details[open] > summary { margin-bottom: 10px; }
   table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 15px; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
   .card h3 { font-size: 1rem; margin: 16px 0 8px; }
@@ -226,8 +245,8 @@
 </tr>
 <tr>
 <td>Speakers on iMac 2017–2019 / MacBook Pro 2016–2017 (Cirrus CS8409)</td>
-<td>⚠️ Needs the <a href="https://mac.learnlinuxforwork.com/#problem">CS8409 fix</a></td>
-<td>⚠️ Manual fix only</td>
+<td>⚠️ Needs the <a href="https://mac.learnlinuxforwork.com/#fix">CS8409 fix</a></td>
+<td>⚠️ Needs the <a href="https://mac.learnlinuxforwork.com/#fix">CS8409 fix</a> (Rocky 10)</td>
 </tr>
 <tr>
 <td>FaceTime HD camera (PCIe, most models up to 2017)</td>
@@ -452,7 +471,7 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 </code></pre>
 <pre><code class="language-bash">sudo ./linux-postinstall.sh
 </code></pre>
-<p>It updates the system, installs firmware and <code>efibootmgr</code>, sets up <code>mbpfan</code> fan control (where packaged), installs Broadcom's <code>wl</code> Wi-Fi driver when your chip needs it (Ubuntu), and checks for the FaceTime camera and the CS8409 speaker chip. If you have the CS8409 chip, follow the <a href="https://mac.learnlinuxforwork.com/#problem">speaker fix</a>.</p>
+<p>It updates the system, installs firmware and <code>efibootmgr</code>, sets up <code>mbpfan</code> fan control (where packaged), installs Broadcom's <code>wl</code> Wi-Fi driver when your chip needs it (Ubuntu), and checks for the FaceTime camera and the CS8409 speaker chip. If you have the CS8409 chip, follow the <a href="https://mac.learnlinuxforwork.com/#fix">speaker fix</a>.</p>
 <p>Then set <strong>Settings → Displays → Scale 200%</strong> on Retina screens.</p>
 <hr />
 <p><a id="fix-boot"></a></p>
@@ -651,7 +670,7 @@ Error setting variable - 'recovery-boot-mode': (iokit/common) not permitted.
 </tr>
 <tr>
 <td>No sound from the built-in speakers</td>
-<td><a href="https://mac.learnlinuxforwork.com/#problem">CS8409 fix</a></td>
+<td><a href="https://mac.learnlinuxforwork.com/#fix">CS8409 fix</a></td>
 </tr>
 <tr>
 <td><code>bless … --setBoot</code> gives <code>0xe00002e2</code></td>
