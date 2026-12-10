@@ -65,6 +65,8 @@ Built and tested for **these four systems only**, on Intel Macs. On anything els
 
 Not sure which one you have? Run `cat /sys/class/dmi/id/product_name`, or just run the checker below.
 
+[![Mac with an M1–M3 chip? Use Asahi Linux](https://img.shields.io/badge/🍏_M1–M3_Mac%3F-Use_Asahi_Linux-blue?style=for-the-badge)](https://asahilinux.org/)
+
 ---
 
 ## 🚀 Quick start: fix the speakers
