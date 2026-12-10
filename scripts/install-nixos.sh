@@ -5,7 +5,9 @@
 #
 # install-nixos.sh — Linux-on-Mac baseline: built-in speakers, NixOS 26.05.
 #
-# Copies nixos/mac-speakers.nix to /etc/nixos, adds ./mac-speakers.nix to the
+# Copies nixos/mac-speakers.nix and our reviewed copy of the driver
+# (vendor/snd_hda_macbookpro → /etc/nixos/mac-speakers-driver) to /etc/nixos,
+# adds ./mac-speakers.nix to the
 # imports in configuration.nix (backing it up first) and rebuilds. Run it as
 # your normal user (it uses sudo), then reboot.
 #   ./scripts/install-nixos.sh            install
@@ -14,6 +16,7 @@
 set -euo pipefail
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 MODULE="$HERE/../nixos/mac-speakers.nix"
+DRIVER="$HERE/../vendor/snd_hda_macbookpro"
 NIXOS_DIR=/etc/nixos
 CONF="$NIXOS_DIR/configuration.nix"
 
@@ -35,16 +38,26 @@ if [ "${1:-}" = --remove ]; then
   sudo sed -i 's# \./mac-speakers\.nix##' "$CONF"
   sudo nixos-rebuild switch
   sudo rm -f "$NIXOS_DIR/mac-speakers.nix"
+  sudo rm -rf "$NIXOS_DIR/mac-speakers-driver"
+  sudo rm -f "$NIXOS_DIR/mac-speakers-jacktbl-list.sed"
   echo "Removed. Reboot to go back to the stock driver:  sudo reboot"
   exit 0
 fi
 
+[ "$(uname -m)" = x86_64 ] \
+  || die "this fix is for Intel Macs (x86_64) only; this is $(uname -m). Apple Silicon (M1 and later) Macs need Asahi Linux instead: https://asahilinux.org"
 [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Apple Inc." ] \
   || die "this is not Apple Mac hardware: Linux-on-Mac covers Apple Macs only"
 grep -qs 'Cirrus Logic CS8409' /proc/asound/card*/codec#* \
   || die "no Cirrus Logic CS8409 audio chip found: this fix does not apply to this Mac"
 
+[ -f "$DRIVER/UPSTREAM" ] || die "our copy of the driver is missing ($DRIVER): use the full linux-on-mac download"
 sudo install -m 0644 "$MODULE" "$NIXOS_DIR/mac-speakers.nix"
+sudo install -m 0644 "$HERE/driver-compat/jacktbl-list.sed" "$NIXOS_DIR/mac-speakers-jacktbl-list.sed"
+sudo rm -rf "$NIXOS_DIR/mac-speakers-driver"
+sudo cp -R "$DRIVER" "$NIXOS_DIR/mac-speakers-driver"
+sudo chown -R root:root "$NIXOS_DIR/mac-speakers-driver"
+sudo chmod -R go-w "$NIXOS_DIR/mac-speakers-driver"
 sudo cp "$CONF" "$backup"
 if ! grep -q '\./mac-speakers\.nix' "$CONF"; then
   grep -q '\./hardware-configuration\.nix' "$CONF" \
@@ -52,7 +65,7 @@ if ! grep -q '\./mac-speakers\.nix' "$CONF"; then
   sudo sed -i '0,/\.\/hardware-configuration\.nix/s##./hardware-configuration.nix ./mac-speakers.nix#' "$CONF"
   echo "Added ./mac-speakers.nix to the imports in $CONF"
 fi
-[ -f "$NIXOS_DIR/flake.nix" ] && echo "Flake-based config: make sure your flake imports configuration.nix, and 'git add' the new file."
+[ -f "$NIXOS_DIR/flake.nix" ] && echo "Flake-based config: make sure your flake imports configuration.nix, and 'git add' mac-speakers.nix, mac-speakers-jacktbl-list.sed and mac-speakers-driver/."
 
 if ! sudo nixos-rebuild switch; then
   sudo cp "$backup" "$CONF"

@@ -1,0 +1,48 @@
+name: Check the vendored CS8409 driver against upstream
+
+# Weekly, read-only: compares vendor/snd_hda_macbookpro with
+# davidjo/snd_hda_macbookpro. If upstream has new commits, opens one issue so
+# they can be reviewed and reconciled. Never changes our copy.
+on:
+  schedule:
+    - cron: "23 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with upstream
+        id: cmp
+        run: |
+          set +e
+          scripts/check-upstream-cs8409.sh --diff > report.txt 2>&1
+          code=$?
+          cat report.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" -eq 0 ] || [ "$code" -eq 10 ] || [ "$code" -eq 2 ]
+      - name: Open an issue if upstream changed
+        if: steps.cmp.outputs.code == '10'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream CS8409 driver has new commits to review"
+          if gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length' | grep -qx 0; then
+            {
+              echo "davidjo/snd_hda_macbookpro has commits that our vendored copy doesn't."
+              echo "Review them and follow vendor/README.md → Taking an upstream update."
+              echo "Installs keep using our reviewed copy until then."
+              echo
+              echo '```'
+              head -c 60000 report.txt
+              echo '```'
+            } > body.md
+            gh issue create --title "$title" --body-file body.md
+          else
+            echo "An issue is already open."
+          fi

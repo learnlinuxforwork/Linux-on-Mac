@@ -1,0 +1,7 @@
+# Where this copy came from. Read by scripts/check-upstream-cs8409.sh.
+UPSTREAM_URL=https://github.com/davidjo/snd_hda_macbookpro.git
+UPSTREAM_BRANCH=master
+UPSTREAM_COMMIT=1931615d723899f64b352e9e7ed2368c21c49728
+UPSTREAM_DATE=2026-11-14
+REVIEWED=2026-11-14
+# Not copied: tests/*.wav (two 15 MB audio test files; not needed to build or install).

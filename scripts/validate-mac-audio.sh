@@ -37,6 +37,11 @@ if [ "$vendor" != "Apple Inc." ]; then
   exit 2
 fi
 pass "Apple Mac hardware ($model)"
+if [ "$(uname -m)" != x86_64 ]; then
+  echo "FAIL: this is an $(uname -m) (Apple Silicon) Mac; this baseline covers Intel Macs only."
+  echo "Apple Silicon Macs need Asahi Linux instead: https://asahilinux.org"
+  exit 2
+fi
 
 # 2. A Mac model in the baseline (Intel Macs with the CS8409 audio chip).
 case "$model" in
@@ -107,7 +112,7 @@ esac
 # 5. Driver state: which module loads, and is its Apple setup active?
 mod_path=$(modinfo -n snd_hda_codec_cs8409 2>/dev/null || echo "")
 case "$mod_path" in
-  */updates/*)
+  */updates/*|*/extra/*)
     pass "Apple speaker driver is installed ($mod_path)"
     if journalctl -k -b --no-pager 2>/dev/null | grep -q 'trying APPLE'; then
       pass "Apple speaker setup is active this boot"

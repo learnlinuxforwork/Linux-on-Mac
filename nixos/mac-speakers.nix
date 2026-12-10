@@ -6,22 +6,26 @@
 # with the Cirrus CS8409 chip (iMac 18,x / 19,1, MacBook Pro 13,x / 14,x).
 #
 # NixOS has no DKMS, so this module builds the reviewed driver
-# (davidjo/snd_hda_macbookpro, commit 1931615) against your running kernel's
+# (davidjo/snd_hda_macbookpro, commit 1931615, from our own copy of it in
+# ./mac-speakers-driver) against your running kernel's
 # own source, the same way the driver's installer does on other systems, and
 # adds it with boot.extraModulePackages. Rebuilds happen automatically when
 # the kernel changes.
 #
 # scripts/install-nixos.sh copies this file to /etc/nixos/mac-speakers.nix and
-# adds ./mac-speakers.nix to the imports in configuration.nix.
+# vendor/snd_hda_macbookpro to /etc/nixos/mac-speakers-driver (and
+# scripts/driver-compat/jacktbl-list.sed to mac-speakers-jacktbl-list.sed), and adds
+# ./mac-speakers.nix to the imports in configuration.nix.
 { config, lib, pkgs, ... }:
 
 let
   kernel = config.boot.kernelPackages.kernel;
 
-  driverSrc = builtins.fetchGit {
-    url = "https://github.com/davidjo/snd_hda_macbookpro.git";
-    rev = "1931615d723899f64b352e9e7ed2368c21c49728"; # reviewed 2026-11-14
-  };
+  # Our unmodified, reviewed copy of davidjo/snd_hda_macbookpro (upstream
+  # commit 1931615d723899f64b352e9e7ed2368c21c49728, reviewed 2026-11-14,
+  # GPL-2.0), from vendor/snd_hda_macbookpro in Linux-on-Mac. install-nixos.sh
+  # copies it next to this file. Nothing is fetched from the upstream repository.
+  driverSrc = ./mac-speakers-driver;
 
   snd-hda-macbookpro = pkgs.stdenv.mkDerivation {
     pname = "snd-hda-macbookpro";
@@ -48,6 +52,10 @@ let
         cp patch_cirrus/$h $hda/codecs/cirrus/
       done
       (cd $hda && patch -p1 < ../../patch_cs8409.c.diff && patch -p1 < ../../patch_cs8409.h.diff)
+      # Kernels with a linked-list jack table (6.18.60+, 7.4+): adapt the driver.
+      if grep -q jacktbl_used ${kernel.dev}/lib/modules/${kernel.modDirVersion}/source/include/sound/hda_codec.h; then
+        sed -i -f ${./mac-speakers-jacktbl-list.sed} $hda/codecs/cirrus/cirrus_apple.h
+      fi
       make -C ${kernel.dev}/lib/modules/${kernel.modDirVersion}/build \
         M=$PWD/$hda \
         CFLAGS_MODULE="-DAPPLE_PINSENSE_FIXUP -DAPPLE_CODECS -DCONFIG_SND_HDA_RECONFIG=1 -Wno-unused-variable -Wno-unused-function" \
@@ -75,6 +83,13 @@ let
 in
 {
   assertions = [
+    {
+      assertion = pkgs.stdenv.hostPlatform.isx86_64;
+      message = ''
+        Linux-on-Mac speakers are for Intel Macs (x86_64) only. Apple Silicon
+        (M1 and later) Macs need Asahi Linux instead: https://asahilinux.org
+      '';
+    }
     {
       assertion = lib.versionAtLeast kernel.version "6.17";
       message = ''

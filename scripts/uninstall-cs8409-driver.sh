@@ -19,9 +19,9 @@ DEST="/opt/snd_hda_macbookpro"
 . /etc/os-release
 [ "${ID:-}" != nixos ] || { echo "error: on NixOS run: ./scripts/install-nixos.sh --remove" >&2; exit 1; }
 [ "$(id -u)" -eq 0 ] || { echo "error: run this with sudo: sudo $0" >&2; exit 1; }
-[ -x "$DEST/install.cirrus.driver.sh" ] || { echo "error: $DEST not found: nothing to uninstall" >&2; exit 1; }
+[ -f "$DEST/dkms.sh" ] || { echo "error: $DEST not found: nothing to uninstall" >&2; exit 1; }
 
-( cd "$DEST" && ./install.cirrus.driver.sh -r )
+( cd "$DEST" && bash dkms.sh -r )
 
 echo
 echo "Driver removed and the stock module restored. Reboot:  sudo reboot"

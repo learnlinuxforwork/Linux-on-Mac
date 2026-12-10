@@ -1,11 +1,11 @@
 name: Build and deploy the public site
 
-# Publishes the public site (site/) plus the downloadable guide, scripts and
-# LICENSE. Nothing else from the repository is published.
+# Publishes the public site (site/) plus the downloadable guides, scripts, the
+# vendored driver (vendor/) and LICENSE. Nothing else from the repository is published.
 on:
   push:
     branches: [main]
-    paths: ["site/**", "scripts/**", "guides/**", "nixos/**", "LICENSE", ".github/workflows/pages.yml"]
+    paths: ["site/**", "scripts/**", "guides/**", "nixos/**", "vendor/**", "LICENSE", ".github/workflows/pages.yml"]
   pull_request:
   workflow_dispatch:
 
@@ -38,13 +38,16 @@ jobs:
           cp LICENSE dist/downloads/LICENSE
           stage=$(mktemp -d)/linux-on-mac
           mkdir -p "$stage"
-          cp -r scripts guides nixos LICENSE "$stage"/
+          cp -r scripts guides nixos vendor LICENSE "$stage"/
           chmod +x "$stage"/scripts/*.sh
           tar -C "$(dirname "$stage")" -czf dist/downloads/linux-on-mac.tar.gz linux-on-mac
           echo "mac.learnlinuxforwork.com" > dist/CNAME
       - name: Check the build
         run: |
           test -f dist/index.html
+          test -f dist/install-linux.html
+          tar -tzf dist/downloads/linux-on-mac.tar.gz | grep -q "linux-on-mac/vendor/snd_hda_macbookpro/install.cirrus.driver.sh"
+          tar -tzf dist/downloads/linux-on-mac.tar.gz | grep -q "linux-on-mac/scripts/install-linux-on-mac.sh"
           test -f dist/downloads/linux-on-mac.tar.gz
           test -f dist/downloads/LICENSE
           test "$(cat dist/CNAME)" = "mac.learnlinuxforwork.com"
