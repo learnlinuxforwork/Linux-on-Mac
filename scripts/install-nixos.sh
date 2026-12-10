@@ -39,10 +39,13 @@ if [ "${1:-}" = --remove ]; then
   sudo nixos-rebuild switch
   sudo rm -f "$NIXOS_DIR/mac-speakers.nix"
   sudo rm -rf "$NIXOS_DIR/mac-speakers-driver"
+  sudo rm -f "$NIXOS_DIR/mac-speakers-jacktbl-list.sed"
   echo "Removed. Reboot to go back to the stock driver:  sudo reboot"
   exit 0
 fi
 
+[ "$(uname -m)" = x86_64 ] \
+  || die "this fix is for Intel Macs (x86_64) only; this is $(uname -m). Apple Silicon (M1 and later) Macs need Asahi Linux instead: https://asahilinux.org"
 [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Apple Inc." ] \
   || die "this is not Apple Mac hardware: Linux-on-Mac covers Apple Macs only"
 grep -qs 'Cirrus Logic CS8409' /proc/asound/card*/codec#* \
@@ -50,6 +53,7 @@ grep -qs 'Cirrus Logic CS8409' /proc/asound/card*/codec#* \
 
 [ -f "$DRIVER/UPSTREAM" ] || die "our copy of the driver is missing ($DRIVER): use the full linux-on-mac download"
 sudo install -m 0644 "$MODULE" "$NIXOS_DIR/mac-speakers.nix"
+sudo install -m 0644 "$HERE/driver-compat/jacktbl-list.sed" "$NIXOS_DIR/mac-speakers-jacktbl-list.sed"
 sudo rm -rf "$NIXOS_DIR/mac-speakers-driver"
 sudo cp -R "$DRIVER" "$NIXOS_DIR/mac-speakers-driver"
 sudo chown -R root:root "$NIXOS_DIR/mac-speakers-driver"
@@ -61,7 +65,7 @@ if ! grep -q '\./mac-speakers\.nix' "$CONF"; then
   sudo sed -i '0,/\.\/hardware-configuration\.nix/s##./hardware-configuration.nix ./mac-speakers.nix#' "$CONF"
   echo "Added ./mac-speakers.nix to the imports in $CONF"
 fi
-[ -f "$NIXOS_DIR/flake.nix" ] && echo "Flake-based config: make sure your flake imports configuration.nix, and 'git add' mac-speakers.nix and mac-speakers-driver/."
+[ -f "$NIXOS_DIR/flake.nix" ] && echo "Flake-based config: make sure your flake imports configuration.nix, and 'git add' mac-speakers.nix, mac-speakers-jacktbl-list.sed and mac-speakers-driver/."
 
 if ! sudo nixos-rebuild switch; then
   sudo cp "$backup" "$CONF"

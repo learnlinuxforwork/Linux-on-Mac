@@ -173,7 +173,7 @@ You should see `RESULT: baseline met`. Test the speakers with `speaker-test -c2 
 
 - The speaker fix uses the community driver [davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro), reviewed at commit `1931615`. **Our copy is in [`vendor/`](vendor/README.md)**, and the scripts install from it into a root-owned folder (`/opt/snd_hda_macbookpro`); they never clone upstream.
 - **Ubuntu:** DKMS builds it from Ubuntu's `linux-source` package. HWE and custom kernels aren't supported.
-- **RHEL / Rocky:** the script turns on CodeReady Builder and EPEL, installs DKMS and `kernel-devel`, and the driver builds from kernel.org source.
+- **RHEL / Rocky:** the script turns on CodeReady Builder and EPEL, installs DKMS and `kernel-devel`, and builds the driver from your kernel's own source package (Red Hat's 6.12 kernels carry the newer sound code). Rerun it after kernel updates.
 - **NixOS:** no DKMS. The module builds the driver (our copy, placed in `/etc/nixos/mac-speakers-driver`) from your kernel's own source (kernel 6.17 or newer) and `nixos-rebuild` rebuilds it with every kernel update.
 - GitHub Pages publishes only `site/`, `scripts/`, `guides/`, `nixos/`, `vendor/` and `LICENSE` ([`pages.yml`](.github/workflows/pages.yml)).
 

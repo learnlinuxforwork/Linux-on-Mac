@@ -227,7 +227,7 @@ grep -E 'Codec|Subsystem Id' /proc/asound/card*/codec#0</code></pre>
       <summary>🧰 What the install does on each system</summary>
       <ul>
         <li><strong>🟠 Ubuntu 26.04:</strong> installs build tools, DKMS and Ubuntu's <code>linux-source</code>, then DKMS builds and installs the driver. HWE and custom kernels aren't supported.</li>
-        <li><strong>🔴 Red Hat 10.2 / 🟢 Rocky 10:</strong> turns on CodeReady Builder and EPEL, installs DKMS and <code>kernel-devel</code>, and the driver builds from kernel.org source. Red Hat must be registered first (<code>sudo rhc connect</code>).</li>
+        <li><strong>🔴 Red Hat 10.2 / 🟢 Rocky 10:</strong> turns on CodeReady Builder and EPEL, installs DKMS and <code>kernel-devel</code>, and builds the driver from your kernel's own source package. Rerun it after kernel updates. Red Hat must be registered first (<code>sudo rhc connect</code>).</li>
         <li><strong>🔵 NixOS 26.05:</strong> adds <code>mac-speakers.nix</code> and our copy of the driver (<code>mac-speakers-driver/</code>) to your configuration. NixOS builds the driver from your kernel's own source (6.17 or newer) and rebuilds it with every kernel update.</li>
       </ul>
       <p>By hand on Ubuntu:</p>

@@ -13,7 +13,8 @@
 # the kernel changes.
 #
 # scripts/install-nixos.sh copies this file to /etc/nixos/mac-speakers.nix and
-# vendor/snd_hda_macbookpro to /etc/nixos/mac-speakers-driver, and adds
+# vendor/snd_hda_macbookpro to /etc/nixos/mac-speakers-driver (and
+# scripts/driver-compat/jacktbl-list.sed to mac-speakers-jacktbl-list.sed), and adds
 # ./mac-speakers.nix to the imports in configuration.nix.
 { config, lib, pkgs, ... }:
 
@@ -51,6 +52,10 @@ let
         cp patch_cirrus/$h $hda/codecs/cirrus/
       done
       (cd $hda && patch -p1 < ../../patch_cs8409.c.diff && patch -p1 < ../../patch_cs8409.h.diff)
+      # Kernels with a linked-list jack table (6.18.60+, 7.4+): adapt the driver.
+      if grep -q jacktbl_used ${kernel.dev}/lib/modules/${kernel.modDirVersion}/source/include/sound/hda_codec.h; then
+        sed -i -f ${./mac-speakers-jacktbl-list.sed} $hda/codecs/cirrus/cirrus_apple.h
+      fi
       make -C ${kernel.dev}/lib/modules/${kernel.modDirVersion}/build \
         M=$PWD/$hda \
         CFLAGS_MODULE="-DAPPLE_PINSENSE_FIXUP -DAPPLE_CODECS -DCONFIG_SND_HDA_RECONFIG=1 -Wno-unused-variable -Wno-unused-function" \
@@ -78,6 +83,13 @@ let
 in
 {
   assertions = [
+    {
+      assertion = pkgs.stdenv.hostPlatform.isx86_64;
+      message = ''
+        Linux-on-Mac speakers are for Intel Macs (x86_64) only. Apple Silicon
+        (M1 and later) Macs need Asahi Linux instead: https://asahilinux.org
+      '';
+    }
     {
       assertion = lib.versionAtLeast kernel.version "6.17";
       message = ''

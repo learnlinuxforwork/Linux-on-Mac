@@ -18,8 +18,8 @@ This guide and its scripts are built and tested for **these four systems only**,
 | | Operating system | How the driver is installed | Status |
 |:-:|---|---|---|
 | 🟠 | **Ubuntu 26.04 LTS** | `sudo ./scripts/install-cs8409-driver.sh` (DKMS, Ubuntu's kernel source) | ✅ Tested on iMac 18,2, kernel 7.0 |
-| 🔴 | **RHEL 10.2** (or newer 10.x) | `sudo ./scripts/install-cs8409-driver.sh` (DKMS from EPEL, kernel.org source) | ✅ Supported · 🧪 real-hardware test pending |
-| 🟢 | **Rocky Linux 10** | `sudo ./scripts/install-cs8409-driver.sh` (DKMS from EPEL, kernel.org source) | ✅ Supported · 🧪 real-hardware test pending |
+| 🔴 | **RHEL 10.2** (or newer 10.x) | `sudo ./scripts/install-cs8409-driver.sh` (DKMS from EPEL, Red Hat kernel source) | ✅ Supported · 🧪 real-hardware test pending |
+| 🟢 | **Rocky Linux 10** | `sudo ./scripts/install-cs8409-driver.sh` (DKMS from EPEL, Rocky kernel source) | ✅ Supported · 🧪 real-hardware test pending |
 | 🔵 | **NixOS 26.05** (or newer) | `./scripts/install-nixos.sh` (a NixOS module, no DKMS) | ✅ Supported · 🧪 real-hardware test pending |
 
 Other systems are not supported: the scripts stop before changing anything.
@@ -70,6 +70,7 @@ The driver runs in the kernel, so read it before you install it. A review of com
 - **Install scripts** (`install.cirrus.driver.sh`, `dkms.sh`): on Ubuntu they unpack only `sound/hda` from Ubuntu's own `linux-source` package. On other distros they download kernel source only from `cdn.kernel.org`. Then they apply two patches, build one module and register it with DKMS. They don't use `curl | sh`, encoded commands, cron jobs, services, or changes to `/etc` or user accounts.
 - **Driver code:** ordinary HDA codec and I2C amplifier setup. It doesn't use sockets, file I/O, user-mode helpers, credential changes or symbol lookups. The one hook it uses (`exec_verb`) is the same mechanism the official Dell code uses.
 - **One weakness (not malicious):** `dkms.sh` makes `/usr/src/snd_hda_macbookpro-0.1` point at the clone, and DKMS rebuilds from it as root on every kernel update. **Clone into a root-owned folder** (as below), not your home directory.
+- **Our additions (outside the driver's own files):** `scripts/driver-compat/dkms-prebuild.sh` becomes DKMS's pre-build step. On Ubuntu it just runs the driver's own `install.cirrus.driver.sh`. On RHEL/Rocky it prepares the same files from your kernel's own source package. `scripts/driver-compat/jacktbl-list.sed` adapts three spots in `cirrus_apple.h` for kernels whose HDA jack table is a linked list (6.18.60+ and 7.4+). It's applied only when the kernel's headers show that layout. The driver copy in `vendor/` stays byte-for-byte upstream.
 
 We keep our own copy of the version we reviewed, in this repository, so a later push upstream can't change what you install. A weekly check flags upstream changes for review ([vendor/README.md](../vendor/README.md)).
 
@@ -136,7 +137,9 @@ sudo reboot
 
 - The script turns on **CodeReady Builder** (CRB on Rocky) and **EPEL**, because DKMS comes from EPEL. RHEL must be registered first: `sudo rhc connect`.
 - It installs `kernel-devel` for the kernel you're running. If that package isn't found, run `sudo dnf upgrade`, reboot into the newest kernel, and run the script again.
-- RHEL and Rocky have no kernel source package like Ubuntu's, so the driver uses the matching **kernel.org** source. RHEL kernels carry many backported changes, so if the build fails, report it (with the output) to the driver project.
+- Red Hat's 6.12 kernels already include the newer (6.17+) sound code, so the script downloads **your kernel's own source package** (`kernel-….src.rpm`, from the BaseOS source repository) and builds the driver from it, not from kernel.org. On RHEL it turns on `rhel-10-for-<arch>-baseos-source-rpms` for this.
+- After a kernel update, run the script again once you've booted the new kernel, so the driver is rebuilt from that kernel's source.
+- If the build fails, the script stops and shows where the build log is.
 
 ### NixOS 26.05 notes
 
